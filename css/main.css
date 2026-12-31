@@ -1169,7 +1169,7 @@ pre .javascript .function {
 }
 .links-of-author a::before,
 .links-of-author span.exturl::before {
-  background: #8a902f;
+  background: #11f900;
   border-radius: 50%;
   content: ' ';
   display: inline-block;
@@ -2509,6 +2509,10 @@ hr {
 }
 .posts-expand .post-button {
   margin-top: 0;
+}
+.post-body strong {
+  color: #111;
+  font-weight: 700;
 }
 .category-all-page .category-all-title {
   color: #888;
