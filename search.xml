@@ -1726,120 +1726,6 @@
       </tags>
   </entry>
   <entry>
-    <title>多线程(c/c++)和线程池</title>
-    <url>/2022/01/26/C++/%E8%BF%9B%E9%98%B6/%E5%A4%9A%E7%BA%BF%E7%A8%8B(c-c++)%E5%92%8C%E7%BA%BF%E7%A8%8B%E6%B1%A0/</url>
-    <content><![CDATA[<h1 id="thread"><a href="#thread" class="headerlink" title="thread"></a>thread</h1><h2 id="c多线程"><a href="#c多线程" class="headerlink" title="c多线程"></a>c多线程</h2><h3 id="c线程基本使用"><a href="#c线程基本使用" class="headerlink" title="c线程基本使用"></a>c线程基本使用</h3><blockquote>
-<p><a href="https://subingwen.cn/linux/thread/" target="_blank" rel="noopener">https://subingwen.cn/linux/thread/</a></p>
-</blockquote>
-<p>创建线程</p>
-<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="meta-keyword">include</span> <span class="meta-string">&lt;pthread.h&gt;</span></span></span><br><span class="line"><span class="function"><span class="keyword">int</span> <span class="title">pthread_create</span><span class="params">(<span class="keyword">pthread_t</span> *thread, <span class="keyword">const</span> <span class="keyword">pthread_attr_t</span> *attr, <span class="keyword">void</span> *(*start_routine) (<span class="keyword">void</span> *), <span class="keyword">void</span> *arg)</span></span>;</span><br></pre></td></tr></table></figure>
-
-<p>退出线程</p>
-<blockquote>
-<p>默认情况下主线程退出后，子线程也就结束了，无论子线程任务是否执行完，因为进程资源被释放了</p>
-</blockquote>
-<ul>
-<li>退出线程传出的参数，通过pthread_join()函数回收时可以获取返回的参数</li>
-<li>线程必须通过这种方式才能返回参数，且需要通过pthread_join才能获取返回的参数</li>
-<li>子线程调用pthread_exit返回参数后，就释放了子线程栈区资源<ul>
-<li>所以返回的参数不能是子线程的局部变量</li>
-</ul>
-</li>
-<li>实现子线程返回数据<ul>
-<li>可以通过pthread_create将主线程的需要的数据通过传输<strong>传入参数</strong>传入</li>
-<li>也可以定义全局变量，子线程修改全局变量即可</li>
-<li>也可以子线程定义堆区数据，返回堆区的指针</li>
-</ul>
-</li>
-</ul>
-<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">pthread_exit</span><span class="params">(<span class="keyword">void</span> *retval)</span></span>;</span><br></pre></td></tr></table></figure>
-
-<p>线程回收</p>
-<ul>
-<li>retval接收子线程通过pthread_exit返回的数据</li>
-</ul>
-<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="keyword">int</span> <span class="title">pthread_join</span><span class="params">(<span class="keyword">pthread_t</span> thread, <span class="keyword">void</span> **retval)</span></span>;</span><br></pre></td></tr></table></figure>
-
-<p>线程分离</p>
-<ul>
-<li>默认情况下主线程退出后，子线程也就结束了，无论子线程任务是否执行完，因为进程资源被释放了</li>
-<li>线程分离后，只是主线程不负责回收子线程了，但是主线程结束时，子线程也会随之结束</li>
-<li>要实现线程分离后，主线程结束后子线程仍然可以正常执行，则需要在主线程中调用<code>pthread_exit(NULL);</code><ul>
-<li>即主线程自己退出，但是进程资源不会释放</li>
-</ul>
-</li>
-</ul>
-<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="keyword">int</span> <span class="title">pthread_detach</span><span class="params">(<span class="keyword">pthread_t</span> thread)</span></span>;</span><br></pre></td></tr></table></figure>
-
-<h3 id="线程同步"><a href="#线程同步" class="headerlink" title="线程同步"></a>线程同步</h3><blockquote>
-<p><a href="https://subingwen.cn/linux/thread-sync/" target="_blank" rel="noopener">https://subingwen.cn/linux/thread-sync/</a></p>
-</blockquote>
-<h2 id="c-多线程"><a href="#c-多线程" class="headerlink" title="c++多线程"></a>c++多线程</h2><h3 id="c-线程基本使用"><a href="#c-线程基本使用" class="headerlink" title="c++线程基本使用"></a>c++线程基本使用</h3><blockquote>
-<p><a href="https://subingwen.cn/cpp/thread/" target="_blank" rel="noopener">https://subingwen.cn/cpp/thread/</a></p>
-</blockquote>
-<h2 id="无锁队列"><a href="#无锁队列" class="headerlink" title="无锁队列"></a>无锁队列</h2><blockquote>
-<p>github: <a href="https://github.com/gongyiling/cpp_lecture/tree/91ec4233a8b8175db94f7430604ace82fa51cefb/lockfree" target="_blank" rel="noopener">https://github.com/gongyiling/cpp_lecture/tree/91ec4233a8b8175db94f7430604ace82fa51cefb/lockfree</a></p>
-<p>bilibili: <a href="https://www.bilibili.com/video/BV1sy4y1t73N/?spm_id_from=333.337.search-card.all.click&amp;vd_source=7230a052308bbb41976f248d2c778e3a" target="_blank" rel="noopener">https://www.bilibili.com/video/BV1sy4y1t73N/?spm_id_from=333.337.search-card.all.click&amp;vd_source=7230a052308bbb41976f248d2c778e3a</a></p>
-</blockquote>
-<h2 id="线程池"><a href="#线程池" class="headerlink" title="线程池"></a>线程池</h2><p>难点</p>
-<ul>
-<li>waitalldone<ul>
-<li>在worker函数中需要判断同时<code>shutdown = false &amp;&amp; queue.size() == 0</code>时，线程才阻塞<ul>
-<li>如果队列中还有任务，即使<code>shutdown = true</code>也不能发生关闭，因为线程不会进入阻塞，还会继续往下执行</li>
-<li>只有队列中任务为空了，且<code>shutdown = false</code>才会阻塞，这种情况在<code>shutdown = true</code>时，会唤醒线程，线程执行到下面的判断就直接退出了<ul>
-<li>也就说被唤醒退出的情况，只发生在<code>shutdown = true</code>之前就已经因为队列为空阻塞了</li>
-<li>若<code>shutdown = true</code>之前队列还不为空，这些线程将永远进入不了阻塞，因为<code>shutdown != false</code>，对于这种情况会一直执行任务队列中的任务，直到任务执行完成，执行到下面的判断，然后退出</li>
-</ul>
-</li>
-</ul>
-</li>
-<li>在worker函数中需要判断同时<code>shutdown = true &amp;&amp; queue.size() == 0</code>时线程才退出</li>
-<li>waitdone中<ul>
-<li>标记线程池退出，如果已经标记则直接return(说明之前已经唤醒所有线程并等待所有线程退出)</li>
-<li>阻塞回收线程</li>
-</ul>
-</li>
-<li>构造线程池，添加任务</li>
-<li>析构函数， 调用waitdone， 然后释放资源</li>
-</ul>
-</li>
-<li>lambda表达式作为任务函数<ul>
-<li>将任务函数的类型定义为可调用函数</li>
-</ul>
-</li>
-</ul>
-<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="meta-keyword">include</span> <span class="meta-string">&lt;functional&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> callback = function&lt;<span class="keyword">unsigned</span> <span class="keyword">long</span> <span class="keyword">long</span>(<span class="keyword">void</span>*)&gt;; <span class="comment">// unsigned long long是返回值类型，void*是函数参数</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">Task</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">  callback func;</span><br><span class="line">  <span class="keyword">void</span>* arg;</span><br><span class="line">  <span class="built_in">Task</span>() : func(<span class="literal">nullptr</span>), arg(<span class="literal">nullptr</span>) &#123;&#125;</span><br><span class="line">  <span class="built_in">Task</span>(callback f, <span class="keyword">void</span>* arg) : func(f), arg(arg) &#123;&#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li>任务函数的返回值求和<ul>
-<li>线程池中定义一个原子变量</li>
-<li>任务函数的返回值累加到原子变量上</li>
-<li>通过<code>pool-&gt;getRet()</code>获取原子变量的累加结果<ul>
-<li>getRet()中需要先等待所有任务执行完(调用waitalldone())，再返回</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-<h1 id="协程"><a href="#协程" class="headerlink" title="协程"></a>协程</h1><blockquote>
-<p><strong>协程是一种函数对象，可以设置锚点做暂停，然后再该锚点恢复继续运行</strong></p>
-<p>一个特殊的函数——可以在某个地方挂起，并且可以重新在挂起处继续运行</p>
-<p>协程就是可暂停和恢复的函数</p>
-<p><a href="https://zhuanlan.zhihu.com/p/446797833" target="_blank" rel="noopener">使用场景</a></p>
-<p><a href="https://github.com/wangbojing/NtyCo" target="_blank" rel="noopener">协程实现ovoice-github</a></p>
-<p>协程池github : <a href="https://github.com/fengyoulin/ef" target="_blank" rel="noopener">https://github.com/fengyoulin/ef</a>    对应视频：<a href="https://www.bilibili.com/video/BV1a5411b7aZ/?spm_id_from=333.788.recommend_more_video.0&amp;vd_source=7230a052308bbb41976f248d2c778e3a" target="_blank" rel="noopener">https://www.bilibili.com/video/BV1a5411b7aZ/?spm_id_from=333.788.recommend_more_video.0&amp;vd_source=7230a052308bbb41976f248d2c778e3a</a></p>
-</blockquote>
-]]></content>
-      <categories>
-        <category>C++</category>
-        <category>进阶</category>
-      </categories>
-      <tags>
-        <tag>多线程</tag>
-        <tag>线程池</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>C++11新特性</title>
     <url>/2022/02/06/C++/%E8%BF%9B%E9%98%B6/C++11%E6%96%B0%E7%89%B9%E6%80%A7/</url>
     <content><![CDATA[<h1 id="c-11-new"><a href="#c-11-new" class="headerlink" title="c++11_new"></a>c++11_new</h1><blockquote>
@@ -2131,6 +2017,120 @@
       </categories>
       <tags>
         <tag>C++11</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>多线程(c/c++)和线程池</title>
+    <url>/2022/01/26/C++/%E8%BF%9B%E9%98%B6/%E5%A4%9A%E7%BA%BF%E7%A8%8B(c-c++)%E5%92%8C%E7%BA%BF%E7%A8%8B%E6%B1%A0/</url>
+    <content><![CDATA[<h1 id="thread"><a href="#thread" class="headerlink" title="thread"></a>thread</h1><h2 id="c多线程"><a href="#c多线程" class="headerlink" title="c多线程"></a>c多线程</h2><h3 id="c线程基本使用"><a href="#c线程基本使用" class="headerlink" title="c线程基本使用"></a>c线程基本使用</h3><blockquote>
+<p><a href="https://subingwen.cn/linux/thread/" target="_blank" rel="noopener">https://subingwen.cn/linux/thread/</a></p>
+</blockquote>
+<p>创建线程</p>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="meta-keyword">include</span> <span class="meta-string">&lt;pthread.h&gt;</span></span></span><br><span class="line"><span class="function"><span class="keyword">int</span> <span class="title">pthread_create</span><span class="params">(<span class="keyword">pthread_t</span> *thread, <span class="keyword">const</span> <span class="keyword">pthread_attr_t</span> *attr, <span class="keyword">void</span> *(*start_routine) (<span class="keyword">void</span> *), <span class="keyword">void</span> *arg)</span></span>;</span><br></pre></td></tr></table></figure>
+
+<p>退出线程</p>
+<blockquote>
+<p>默认情况下主线程退出后，子线程也就结束了，无论子线程任务是否执行完，因为进程资源被释放了</p>
+</blockquote>
+<ul>
+<li>退出线程传出的参数，通过pthread_join()函数回收时可以获取返回的参数</li>
+<li>线程必须通过这种方式才能返回参数，且需要通过pthread_join才能获取返回的参数</li>
+<li>子线程调用pthread_exit返回参数后，就释放了子线程栈区资源<ul>
+<li>所以返回的参数不能是子线程的局部变量</li>
+</ul>
+</li>
+<li>实现子线程返回数据<ul>
+<li>可以通过pthread_create将主线程的需要的数据通过传输<strong>传入参数</strong>传入</li>
+<li>也可以定义全局变量，子线程修改全局变量即可</li>
+<li>也可以子线程定义堆区数据，返回堆区的指针</li>
+</ul>
+</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="keyword">void</span> <span class="title">pthread_exit</span><span class="params">(<span class="keyword">void</span> *retval)</span></span>;</span><br></pre></td></tr></table></figure>
+
+<p>线程回收</p>
+<ul>
+<li>retval接收子线程通过pthread_exit返回的数据</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="keyword">int</span> <span class="title">pthread_join</span><span class="params">(<span class="keyword">pthread_t</span> thread, <span class="keyword">void</span> **retval)</span></span>;</span><br></pre></td></tr></table></figure>
+
+<p>线程分离</p>
+<ul>
+<li>默认情况下主线程退出后，子线程也就结束了，无论子线程任务是否执行完，因为进程资源被释放了</li>
+<li>线程分离后，只是主线程不负责回收子线程了，但是主线程结束时，子线程也会随之结束</li>
+<li>要实现线程分离后，主线程结束后子线程仍然可以正常执行，则需要在主线程中调用<code>pthread_exit(NULL);</code><ul>
+<li>即主线程自己退出，但是进程资源不会释放</li>
+</ul>
+</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="keyword">int</span> <span class="title">pthread_detach</span><span class="params">(<span class="keyword">pthread_t</span> thread)</span></span>;</span><br></pre></td></tr></table></figure>
+
+<h3 id="线程同步"><a href="#线程同步" class="headerlink" title="线程同步"></a>线程同步</h3><blockquote>
+<p><a href="https://subingwen.cn/linux/thread-sync/" target="_blank" rel="noopener">https://subingwen.cn/linux/thread-sync/</a></p>
+</blockquote>
+<h2 id="c-多线程"><a href="#c-多线程" class="headerlink" title="c++多线程"></a>c++多线程</h2><h3 id="c-线程基本使用"><a href="#c-线程基本使用" class="headerlink" title="c++线程基本使用"></a>c++线程基本使用</h3><blockquote>
+<p><a href="https://subingwen.cn/cpp/thread/" target="_blank" rel="noopener">https://subingwen.cn/cpp/thread/</a></p>
+</blockquote>
+<h2 id="无锁队列"><a href="#无锁队列" class="headerlink" title="无锁队列"></a>无锁队列</h2><blockquote>
+<p>github: <a href="https://github.com/gongyiling/cpp_lecture/tree/91ec4233a8b8175db94f7430604ace82fa51cefb/lockfree" target="_blank" rel="noopener">https://github.com/gongyiling/cpp_lecture/tree/91ec4233a8b8175db94f7430604ace82fa51cefb/lockfree</a></p>
+<p>bilibili: <a href="https://www.bilibili.com/video/BV1sy4y1t73N/?spm_id_from=333.337.search-card.all.click&amp;vd_source=7230a052308bbb41976f248d2c778e3a" target="_blank" rel="noopener">https://www.bilibili.com/video/BV1sy4y1t73N/?spm_id_from=333.337.search-card.all.click&amp;vd_source=7230a052308bbb41976f248d2c778e3a</a></p>
+</blockquote>
+<h2 id="线程池"><a href="#线程池" class="headerlink" title="线程池"></a>线程池</h2><p>难点</p>
+<ul>
+<li>waitalldone<ul>
+<li>在worker函数中需要判断同时<code>shutdown = false &amp;&amp; queue.size() == 0</code>时，线程才阻塞<ul>
+<li>如果队列中还有任务，即使<code>shutdown = true</code>也不能发生关闭，因为线程不会进入阻塞，还会继续往下执行</li>
+<li>只有队列中任务为空了，且<code>shutdown = false</code>才会阻塞，这种情况在<code>shutdown = true</code>时，会唤醒线程，线程执行到下面的判断就直接退出了<ul>
+<li>也就说被唤醒退出的情况，只发生在<code>shutdown = true</code>之前就已经因为队列为空阻塞了</li>
+<li>若<code>shutdown = true</code>之前队列还不为空，这些线程将永远进入不了阻塞，因为<code>shutdown != false</code>，对于这种情况会一直执行任务队列中的任务，直到任务执行完成，执行到下面的判断，然后退出</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>在worker函数中需要判断同时<code>shutdown = true &amp;&amp; queue.size() == 0</code>时线程才退出</li>
+<li>waitdone中<ul>
+<li>标记线程池退出，如果已经标记则直接return(说明之前已经唤醒所有线程并等待所有线程退出)</li>
+<li>阻塞回收线程</li>
+</ul>
+</li>
+<li>构造线程池，添加任务</li>
+<li>析构函数， 调用waitdone， 然后释放资源</li>
+</ul>
+</li>
+<li>lambda表达式作为任务函数<ul>
+<li>将任务函数的类型定义为可调用函数</li>
+</ul>
+</li>
+</ul>
+<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="meta-keyword">include</span> <span class="meta-string">&lt;functional&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> callback = function&lt;<span class="keyword">unsigned</span> <span class="keyword">long</span> <span class="keyword">long</span>(<span class="keyword">void</span>*)&gt;; <span class="comment">// unsigned long long是返回值类型，void*是函数参数</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">Task</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">  callback func;</span><br><span class="line">  <span class="keyword">void</span>* arg;</span><br><span class="line">  <span class="built_in">Task</span>() : func(<span class="literal">nullptr</span>), arg(<span class="literal">nullptr</span>) &#123;&#125;</span><br><span class="line">  <span class="built_in">Task</span>(callback f, <span class="keyword">void</span>* arg) : func(f), arg(arg) &#123;&#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>任务函数的返回值求和<ul>
+<li>线程池中定义一个原子变量</li>
+<li>任务函数的返回值累加到原子变量上</li>
+<li>通过<code>pool-&gt;getRet()</code>获取原子变量的累加结果<ul>
+<li>getRet()中需要先等待所有任务执行完(调用waitalldone())，再返回</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h1 id="协程"><a href="#协程" class="headerlink" title="协程"></a>协程</h1><blockquote>
+<p><strong>协程是一种函数对象，可以设置锚点做暂停，然后再该锚点恢复继续运行</strong></p>
+<p>一个特殊的函数——可以在某个地方挂起，并且可以重新在挂起处继续运行</p>
+<p>协程就是可暂停和恢复的函数</p>
+<p><a href="https://zhuanlan.zhihu.com/p/446797833" target="_blank" rel="noopener">使用场景</a></p>
+<p><a href="https://github.com/wangbojing/NtyCo" target="_blank" rel="noopener">协程实现ovoice-github</a></p>
+<p>协程池github : <a href="https://github.com/fengyoulin/ef" target="_blank" rel="noopener">https://github.com/fengyoulin/ef</a>    对应视频：<a href="https://www.bilibili.com/video/BV1a5411b7aZ/?spm_id_from=333.788.recommend_more_video.0&amp;vd_source=7230a052308bbb41976f248d2c778e3a" target="_blank" rel="noopener">https://www.bilibili.com/video/BV1a5411b7aZ/?spm_id_from=333.788.recommend_more_video.0&amp;vd_source=7230a052308bbb41976f248d2c778e3a</a></p>
+</blockquote>
+]]></content>
+      <categories>
+        <category>C++</category>
+        <category>进阶</category>
+      </categories>
+      <tags>
+        <tag>多线程</tag>
+        <tag>线程池</tag>
       </tags>
   </entry>
   <entry>
@@ -3033,6 +3033,132 @@
       </tags>
   </entry>
   <entry>
+    <title>Hexo+Github(0x06)-常用命令速查</title>
+    <url>/2026/07/31/tools/Hexo/Hexo-Github-0x06-%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4%E9%80%9F%E6%9F%A5/</url>
+    <content><![CDATA[<h1 id="Hexo-常用命令速查"><a href="#Hexo-常用命令速查" class="headerlink" title="Hexo 常用命令速查"></a>Hexo 常用命令速查</h1><p>本仓库采用双分支：</p>
+<ul>
+<li><code>hexo</code>：源码（文章、主题、配置）</li>
+<li><code>master</code>：GitHub Pages 静态站点（由 <code>hexo deploy</code> 推送）</li>
+</ul>
+<p>站点地址：<a href="https://chuckiewill.github.io">https://chuckiewill.github.io</a><br>仓库地址：<a href="https://github.com/ChuckieWill/ChuckieWill.github.io.git" target="_blank" rel="noopener">https://github.com/ChuckieWill/ChuckieWill.github.io.git</a></p>
+<p>更完整的多端同步说明见：<code>Hexo-Github-0x04-实现多端同步管理</code></p>
+<h2 id="一、一次记全"><a href="#一、一次记全" class="headerlink" title="一、一次记全"></a>一、一次记全</h2><figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">本地看效果     →  hexo s</span><br><span class="line">保存源码       →  git push origin hexo</span><br><span class="line">发布到网站     →  hexo clean &amp;&amp; hexo g -d</span><br></pre></td></tr></table></figure>
+
+<h2 id="二、另一台电脑首次-clone"><a href="#二、另一台电脑首次-clone" class="headerlink" title="二、另一台电脑首次 clone"></a>二、另一台电脑首次 clone</h2><p>仓库默认分支是 <code>master</code>（静态站），文章和主题在 <strong><code>hexo</code></strong> 分支，必须指定分支克隆。</p>
+<h3 id="1-环境准备（每台新机器做一次）"><a href="#1-环境准备（每台新机器做一次）" class="headerlink" title="1. 环境准备（每台新机器做一次）"></a>1. 环境准备（每台新机器做一次）</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 安装 Node.js、Git 后</span></span><br><span class="line">npm install -g hexo-cli</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-克隆源码分支"><a href="#2-克隆源码分支" class="headerlink" title="2. 克隆源码分支"></a>2. 克隆源码分支</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">git <span class="built_in">clone</span> -b hexo https://github.com/ChuckieWill/ChuckieWill.github.io.git blog</span><br><span class="line"><span class="built_in">cd</span> blog</span><br><span class="line">npm install</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>-b hexo</code>：只拉源码分支，不要 clone 默认的 <code>master</code></li>
+<li><code>blog</code>：本地文件夹名，可自定义</li>
+</ul>
+<h3 id="3-本地启动"><a href="#3-本地启动" class="headerlink" title="3. 本地启动"></a>3. 本地启动</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo s</span><br><span class="line"><span class="comment"># 浏览器打开 http://localhost:4000</span></span><br></pre></td></tr></table></figure>
+
+<p>文章目录：<code>source/_posts/</code></p>
+<h3 id="4-之后每次使用前先拉最新"><a href="#4-之后每次使用前先拉最新" class="headerlink" title="4. 之后每次使用前先拉最新"></a>4. 之后每次使用前先拉最新</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">git pull</span><br><span class="line"><span class="comment"># 可选：确认跟踪分支</span></span><br><span class="line">git branch -vv</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-改完后推送-amp-上线"><a href="#5-改完后推送-amp-上线" class="headerlink" title="5. 改完后推送 &amp; 上线"></a>5. 改完后推送 &amp; 上线</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">git add .</span><br><span class="line">git commit -m <span class="string">"更新说明"</span></span><br><span class="line">git push origin hexo</span><br><span class="line"></span><br><span class="line">hexo clean &amp;&amp; hexo g -d</span><br></pre></td></tr></table></figure>
+
+<h2 id="三、本地预览"><a href="#三、本地预览" class="headerlink" title="三、本地预览"></a>三、本地预览</h2><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo server          <span class="comment"># 或 hexo s</span></span><br><span class="line"><span class="comment"># 访问 http://localhost:4000</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>hexo s</code> 会监听文件变化，改文章后刷新浏览器即可</li>
+<li><strong>平时本地预览不需要每次 <code>hexo g</code></strong></li>
+<li>页面不更新 / 样式错乱时：先停掉 server，再执行</li>
+</ul>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo clean &amp;&amp; hexo s</span><br></pre></td></tr></table></figure>
+
+<h2 id="四、新建文章"><a href="#四、新建文章" class="headerlink" title="四、新建文章"></a>四、新建文章</h2><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo new <span class="string">"文章标题"</span></span><br><span class="line"><span class="comment"># 文件会出现在 source/_posts/</span></span><br></pre></td></tr></table></figure>
+
+<p>建议按分类目录放置，并写好 front-matter，例如：</p>
+<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="attr">categories:</span></span><br><span class="line"><span class="bullet">-</span> <span class="string">[tools,</span> <span class="string">Hexo]</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="五、清理与生成"><a href="#五、清理与生成" class="headerlink" title="五、清理与生成"></a>五、清理与生成</h2><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo clean           <span class="comment"># 清 public、db.json（旧产物 / 缓存）</span></span><br><span class="line">hexo generate        <span class="comment"># 或 hexo g，生成静态站到 public/</span></span><br></pre></td></tr></table></figure>
+
+<p>常用组合：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo clean &amp;&amp; hexo g</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>hexo clean</code></td>
+<td>删除 <code>public/</code>、<code>db.json</code>，避免脏缓存</td>
+</tr>
+<tr>
+<td><code>hexo generate</code></td>
+<td>把 Markdown + 主题 + 配置编译成静态 HTML</td>
+</tr>
+</tbody></table>
+<p>适用场景：</p>
+<ul>
+<li>改主题、换插件、分类大改后异常 → 先 <code>clean</code></li>
+<li>准备部署上线 → 必须 <code>generate</code>（<code>deploy</code> 依赖 <code>public/</code>）</li>
+</ul>
+<h2 id="六、推送源码到远端（备份）"><a href="#六、推送源码到远端（备份）" class="headerlink" title="六、推送源码到远端（备份）"></a>六、推送源码到远端（备份）</h2><p>改文章、主题、分类、配置等，都推 <strong><code>hexo</code> 分支</strong>：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">git add .</span><br><span class="line">git commit -m <span class="string">"你的说明"</span></span><br><span class="line">git push origin hexo</span><br></pre></td></tr></table></figure>
+
+<p>注意：只推 <code>hexo</code> <strong>不会更新线上网站</strong>。</p>
+<h2 id="七、部署上线（更新网站）"><a href="#七、部署上线（更新网站）" class="headerlink" title="七、部署上线（更新网站）"></a>七、部署上线（更新网站）</h2><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo clean &amp;&amp; hexo generate &amp;&amp; hexo deploy</span><br><span class="line"><span class="comment"># 简写</span></span><br><span class="line">hexo clean &amp;&amp; hexo g -d</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>hexo deploy</code> 把 <code>public/</code> 推到 <strong><code>master</code></strong></li>
+<li>GitHub Pages 生效后访问：<a href="https://chuckiewill.github.io">https://chuckiewill.github.io</a></li>
+<li><strong>不要</strong>把源码直接推到 <code>master</code>；<code>master</code> 只留给 deploy 产物</li>
+</ul>
+<h2 id="八、完整日常流程"><a href="#八、完整日常流程" class="headerlink" title="八、完整日常流程"></a>八、完整日常流程</h2><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 1. 本地写文章 / 改配置</span></span><br><span class="line">hexo s</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 满意后备份源码</span></span><br><span class="line">git add .</span><br><span class="line">git commit -m <span class="string">"更新说明"</span></span><br><span class="line">git push origin hexo</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 发布到线上</span></span><br><span class="line">hexo clean &amp;&amp; hexo g -d</span><br></pre></td></tr></table></figure>
+
+<h2 id="九、相关路径"><a href="#九、相关路径" class="headerlink" title="九、相关路径"></a>九、相关路径</h2><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>路径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文章</td>
+<td><code>source/_posts/</code></td>
+</tr>
+<tr>
+<td>站点配置</td>
+<td><code>_config.yml</code></td>
+</tr>
+<tr>
+<td>主题配置</td>
+<td><code>themes/next/_config.yml</code></td>
+</tr>
+<tr>
+<td>自定义样式</td>
+<td><code>source/_data/styles.styl</code></td>
+</tr>
+<tr>
+<td>头像</td>
+<td><code>themes/next/source/images/</code>（配置项 <code>avatar.url</code>）</td>
+</tr>
+</tbody></table>
+<h2 id="十、注意"><a href="#十、注意" class="headerlink" title="十、注意"></a>十、注意</h2><ul>
+<li><code>public/</code>、<code>db.json</code>、<code>node_modules</code> 不要当源码提交（已在 <code>.gitignore</code>）</li>
+<li>只 <code>git push hexo</code> = 备份源码，不上线</li>
+<li>只 <code>hexo d</code> = 更新网站，不备份源码</li>
+<li>两边都做才完整</li>
+<li>换电脑务必 <code>git clone -b hexo ...</code>，不要拉 <code>master</code></li>
+</ul>
+]]></content>
+      <categories>
+        <category>tools</category>
+        <category>Hexo</category>
+      </categories>
+      <tags>
+        <tag>Hexo</tag>
+        <tag>github pages</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>Git(0x02)-git远程仓库的使用</title>
     <url>/2020/01/18/tools/git/Git-0x02-git%E8%BF%9C%E7%A8%8B%E4%BB%93%E5%BA%93%E7%9A%84%E4%BD%BF%E7%94%A8/</url>
     <content><![CDATA[<h2 id="1-远程仓库的两种使用方式"><a href="#1-远程仓库的两种使用方式" class="headerlink" title="1 远程仓库的两种使用方式"></a>1 远程仓库的两种使用方式</h2><ol>
@@ -3302,132 +3428,6 @@
       </tags>
   </entry>
   <entry>
-    <title>Hexo+Github(0x06)-常用命令速查</title>
-    <url>/2026/07/31/tools/Hexo/Hexo-Github-0x06-%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4%E9%80%9F%E6%9F%A5/</url>
-    <content><![CDATA[<h1 id="Hexo-常用命令速查"><a href="#Hexo-常用命令速查" class="headerlink" title="Hexo 常用命令速查"></a>Hexo 常用命令速查</h1><p>本仓库采用双分支：</p>
-<ul>
-<li><code>hexo</code>：源码（文章、主题、配置）</li>
-<li><code>master</code>：GitHub Pages 静态站点（由 <code>hexo deploy</code> 推送）</li>
-</ul>
-<p>站点地址：<a href="https://chuckiewill.github.io">https://chuckiewill.github.io</a><br>仓库地址：<a href="https://github.com/ChuckieWill/ChuckieWill.github.io.git" target="_blank" rel="noopener">https://github.com/ChuckieWill/ChuckieWill.github.io.git</a></p>
-<p>更完整的多端同步说明见：<code>Hexo-Github-0x04-实现多端同步管理</code></p>
-<h2 id="一、一次记全"><a href="#一、一次记全" class="headerlink" title="一、一次记全"></a>一、一次记全</h2><figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">本地看效果     →  hexo s</span><br><span class="line">保存源码       →  git push origin hexo</span><br><span class="line">发布到网站     →  hexo clean &amp;&amp; hexo g -d</span><br></pre></td></tr></table></figure>
-
-<h2 id="二、另一台电脑首次-clone"><a href="#二、另一台电脑首次-clone" class="headerlink" title="二、另一台电脑首次 clone"></a>二、另一台电脑首次 clone</h2><p>仓库默认分支是 <code>master</code>（静态站），文章和主题在 <strong><code>hexo</code></strong> 分支，必须指定分支克隆。</p>
-<h3 id="1-环境准备（每台新机器做一次）"><a href="#1-环境准备（每台新机器做一次）" class="headerlink" title="1. 环境准备（每台新机器做一次）"></a>1. 环境准备（每台新机器做一次）</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 安装 Node.js、Git 后</span></span><br><span class="line">npm install -g hexo-cli</span><br></pre></td></tr></table></figure>
-
-<h3 id="2-克隆源码分支"><a href="#2-克隆源码分支" class="headerlink" title="2. 克隆源码分支"></a>2. 克隆源码分支</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">git <span class="built_in">clone</span> -b hexo https://github.com/ChuckieWill/ChuckieWill.github.io.git blog</span><br><span class="line"><span class="built_in">cd</span> blog</span><br><span class="line">npm install</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li><code>-b hexo</code>：只拉源码分支，不要 clone 默认的 <code>master</code></li>
-<li><code>blog</code>：本地文件夹名，可自定义</li>
-</ul>
-<h3 id="3-本地启动"><a href="#3-本地启动" class="headerlink" title="3. 本地启动"></a>3. 本地启动</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo s</span><br><span class="line"><span class="comment"># 浏览器打开 http://localhost:4000</span></span><br></pre></td></tr></table></figure>
-
-<p>文章目录：<code>source/_posts/</code></p>
-<h3 id="4-之后每次使用前先拉最新"><a href="#4-之后每次使用前先拉最新" class="headerlink" title="4. 之后每次使用前先拉最新"></a>4. 之后每次使用前先拉最新</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">git pull</span><br><span class="line"><span class="comment"># 可选：确认跟踪分支</span></span><br><span class="line">git branch -vv</span><br></pre></td></tr></table></figure>
-
-<h3 id="5-改完后推送-amp-上线"><a href="#5-改完后推送-amp-上线" class="headerlink" title="5. 改完后推送 &amp; 上线"></a>5. 改完后推送 &amp; 上线</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">git add .</span><br><span class="line">git commit -m <span class="string">"更新说明"</span></span><br><span class="line">git push origin hexo</span><br><span class="line"></span><br><span class="line">hexo clean &amp;&amp; hexo g -d</span><br></pre></td></tr></table></figure>
-
-<h2 id="三、本地预览"><a href="#三、本地预览" class="headerlink" title="三、本地预览"></a>三、本地预览</h2><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo server          <span class="comment"># 或 hexo s</span></span><br><span class="line"><span class="comment"># 访问 http://localhost:4000</span></span><br></pre></td></tr></table></figure>
-
-<ul>
-<li><code>hexo s</code> 会监听文件变化，改文章后刷新浏览器即可</li>
-<li><strong>平时本地预览不需要每次 <code>hexo g</code></strong></li>
-<li>页面不更新 / 样式错乱时：先停掉 server，再执行</li>
-</ul>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo clean &amp;&amp; hexo s</span><br></pre></td></tr></table></figure>
-
-<h2 id="四、新建文章"><a href="#四、新建文章" class="headerlink" title="四、新建文章"></a>四、新建文章</h2><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo new <span class="string">"文章标题"</span></span><br><span class="line"><span class="comment"># 文件会出现在 source/_posts/</span></span><br></pre></td></tr></table></figure>
-
-<p>建议按分类目录放置，并写好 front-matter，例如：</p>
-<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="attr">categories:</span></span><br><span class="line"><span class="bullet">-</span> <span class="string">[tools,</span> <span class="string">Hexo]</span></span><br></pre></td></tr></table></figure>
-
-<h2 id="五、清理与生成"><a href="#五、清理与生成" class="headerlink" title="五、清理与生成"></a>五、清理与生成</h2><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo clean           <span class="comment"># 清 public、db.json（旧产物 / 缓存）</span></span><br><span class="line">hexo generate        <span class="comment"># 或 hexo g，生成静态站到 public/</span></span><br></pre></td></tr></table></figure>
-
-<p>常用组合：</p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo clean &amp;&amp; hexo g</span><br></pre></td></tr></table></figure>
-
-<table>
-<thead>
-<tr>
-<th>命令</th>
-<th>作用</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>hexo clean</code></td>
-<td>删除 <code>public/</code>、<code>db.json</code>，避免脏缓存</td>
-</tr>
-<tr>
-<td><code>hexo generate</code></td>
-<td>把 Markdown + 主题 + 配置编译成静态 HTML</td>
-</tr>
-</tbody></table>
-<p>适用场景：</p>
-<ul>
-<li>改主题、换插件、分类大改后异常 → 先 <code>clean</code></li>
-<li>准备部署上线 → 必须 <code>generate</code>（<code>deploy</code> 依赖 <code>public/</code>）</li>
-</ul>
-<h2 id="六、推送源码到远端（备份）"><a href="#六、推送源码到远端（备份）" class="headerlink" title="六、推送源码到远端（备份）"></a>六、推送源码到远端（备份）</h2><p>改文章、主题、分类、配置等，都推 <strong><code>hexo</code> 分支</strong>：</p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">git add .</span><br><span class="line">git commit -m <span class="string">"你的说明"</span></span><br><span class="line">git push origin hexo</span><br></pre></td></tr></table></figure>
-
-<p>注意：只推 <code>hexo</code> <strong>不会更新线上网站</strong>。</p>
-<h2 id="七、部署上线（更新网站）"><a href="#七、部署上线（更新网站）" class="headerlink" title="七、部署上线（更新网站）"></a>七、部署上线（更新网站）</h2><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hexo clean &amp;&amp; hexo generate &amp;&amp; hexo deploy</span><br><span class="line"><span class="comment"># 简写</span></span><br><span class="line">hexo clean &amp;&amp; hexo g -d</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li><code>hexo deploy</code> 把 <code>public/</code> 推到 <strong><code>master</code></strong></li>
-<li>GitHub Pages 生效后访问：<a href="https://chuckiewill.github.io">https://chuckiewill.github.io</a></li>
-<li><strong>不要</strong>把源码直接推到 <code>master</code>；<code>master</code> 只留给 deploy 产物</li>
-</ul>
-<h2 id="八、完整日常流程"><a href="#八、完整日常流程" class="headerlink" title="八、完整日常流程"></a>八、完整日常流程</h2><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 1. 本地写文章 / 改配置</span></span><br><span class="line">hexo s</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 满意后备份源码</span></span><br><span class="line">git add .</span><br><span class="line">git commit -m <span class="string">"更新说明"</span></span><br><span class="line">git push origin hexo</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 发布到线上</span></span><br><span class="line">hexo clean &amp;&amp; hexo g -d</span><br></pre></td></tr></table></figure>
-
-<h2 id="九、相关路径"><a href="#九、相关路径" class="headerlink" title="九、相关路径"></a>九、相关路径</h2><table>
-<thead>
-<tr>
-<th>内容</th>
-<th>路径</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>文章</td>
-<td><code>source/_posts/</code></td>
-</tr>
-<tr>
-<td>站点配置</td>
-<td><code>_config.yml</code></td>
-</tr>
-<tr>
-<td>主题配置</td>
-<td><code>themes/next/_config.yml</code></td>
-</tr>
-<tr>
-<td>自定义样式</td>
-<td><code>source/_data/styles.styl</code></td>
-</tr>
-<tr>
-<td>头像</td>
-<td><code>themes/next/source/images/</code>（配置项 <code>avatar.url</code>）</td>
-</tr>
-</tbody></table>
-<h2 id="十、注意"><a href="#十、注意" class="headerlink" title="十、注意"></a>十、注意</h2><ul>
-<li><code>public/</code>、<code>db.json</code>、<code>node_modules</code> 不要当源码提交（已在 <code>.gitignore</code>）</li>
-<li>只 <code>git push hexo</code> = 备份源码，不上线</li>
-<li>只 <code>hexo d</code> = 更新网站，不备份源码</li>
-<li>两边都做才完整</li>
-<li>换电脑务必 <code>git clone -b hexo ...</code>，不要拉 <code>master</code></li>
-</ul>
-]]></content>
-      <categories>
-        <category>tools</category>
-        <category>Hexo</category>
-      </categories>
-      <tags>
-        <tag>Hexo</tag>
-        <tag>github pages</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>Git(0x03)-github的使用</title>
     <url>/2020/01/19/tools/git/Git-0x03-github%E7%9A%84%E4%BD%BF%E7%94%A8/</url>
     <content><![CDATA[<h2 id="1-基本概念"><a href="#1-基本概念" class="headerlink" title="1 基本概念"></a>1 基本概念</h2><ul>
@@ -3564,6 +3564,20 @@
       </tags>
   </entry>
   <entry>
+    <title>虚拟DOM的diff算法（snabbdom源码分析）</title>
+    <url>/2020/08/02/%E5%89%8D%E7%AB%AF/Index/snabbdom-diff/</url>
+    <content><![CDATA[<figure class="highlight js"><table><tr><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; Module &#125; <span class="keyword">from</span> <span class="string">"./modules/module"</span>;</span><br><span class="line"><span class="keyword">import</span> &#123; vnode, VNode &#125; <span class="keyword">from</span> <span class="string">"./vnode"</span>;</span><br><span class="line"><span class="keyword">import</span> * <span class="keyword">as</span> is <span class="keyword">from</span> <span class="string">"./is"</span>;</span><br><span class="line"><span class="keyword">import</span> &#123; htmlDomApi, DOMAPI &#125; <span class="keyword">from</span> <span class="string">"./htmldomapi"</span>;</span><br><span class="line"></span><br><span class="line">type NonUndefined&lt;T&gt; = T extends <span class="literal">undefined</span> ? never : T;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">isUndef</span>(<span class="params">s: any</span>): <span class="title">boolean</span> </span>&#123;</span><br><span class="line">  <span class="keyword">return</span> s === <span class="literal">undefined</span>;</span><br><span class="line">&#125;</span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">isDef</span>&lt;<span class="title">A</span>&gt;(<span class="params">s: A</span>): <span class="title">s</span> <span class="title">is</span> <span class="title">NonUndefined</span>&lt;<span class="title">A</span>&gt; </span>&#123;</span><br><span class="line">  <span class="keyword">return</span> s !== <span class="literal">undefined</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">type VNodeQueue = VNode[];</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> emptyNode = vnode(<span class="string">""</span>, &#123;&#125;, [], <span class="literal">undefined</span>, <span class="literal">undefined</span>);</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">sameVnode</span>(<span class="params">vnode1: VNode, vnode2: VNode</span>): <span class="title">boolean</span> </span>&#123;</span><br><span class="line">  <span class="keyword">const</span> isSameKey = vnode1.key === vnode2.key;</span><br><span class="line">  <span class="keyword">const</span> isSameIs = vnode1.data?.is === vnode2.data?.is;</span><br><span class="line">  <span class="keyword">const</span> isSameSel = vnode1.sel === vnode2.sel;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">return</span> isSameSel &amp;&amp; isSameKey &amp;&amp; isSameIs;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">isVnode</span>(<span class="params">vnode: any</span>): <span class="title">vnode</span> <span class="title">is</span> <span class="title">VNode</span> </span>&#123;</span><br><span class="line">  <span class="keyword">return</span> vnode.sel !== <span class="literal">undefined</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">type KeyToIndexMap = &#123; [key: string]: number &#125;;</span><br><span class="line"></span><br><span class="line">type ArraysOf&lt;T&gt; = &#123;</span><br><span class="line">  [K <span class="keyword">in</span> keyof T]: <span class="built_in">Array</span>&lt;T[K]&gt;;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line">type ModuleHooks = ArraysOf&lt;Required&lt;Module&gt;&gt;;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">createKeyToOldIdx</span>(<span class="params"></span></span></span><br><span class="line"><span class="function"><span class="params">  children: VNode[],</span></span></span><br><span class="line"><span class="function"><span class="params">  beginIdx: number,</span></span></span><br><span class="line"><span class="function"><span class="params">  endIdx: number</span></span></span><br><span class="line"><span class="function"><span class="params"></span>): <span class="title">KeyToIndexMap</span> </span>&#123;</span><br><span class="line">  <span class="keyword">const</span> map: KeyToIndexMap = &#123;&#125;;</span><br><span class="line">  <span class="keyword">for</span> (<span class="keyword">let</span> i = beginIdx; i &lt;= endIdx; ++i) &#123;</span><br><span class="line">    <span class="keyword">const</span> key = children[i]?.key;</span><br><span class="line">    <span class="keyword">if</span> (key !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">      map[key <span class="keyword">as</span> string] = i;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">return</span> map;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> hooks: <span class="built_in">Array</span>&lt;keyof Module&gt; = [</span><br><span class="line">  <span class="string">"create"</span>,</span><br><span class="line">  <span class="string">"update"</span>,</span><br><span class="line">  <span class="string">"remove"</span>,</span><br><span class="line">  <span class="string">"destroy"</span>,</span><br><span class="line">  <span class="string">"pre"</span>,</span><br><span class="line">  <span class="string">"post"</span>,</span><br><span class="line">];</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="function"><span class="keyword">function</span> <span class="title">init</span>(<span class="params">modules: Array&lt;Partial&lt;Module&gt;&gt;, domApi?: DOMAPI</span>) </span>&#123;</span><br><span class="line">  <span class="keyword">let</span> i: number;</span><br><span class="line">  <span class="keyword">let</span> j: number;</span><br><span class="line">  <span class="keyword">const</span> cbs: ModuleHooks = &#123;</span><br><span class="line">    create: [],</span><br><span class="line">    update: [],</span><br><span class="line">    remove: [],</span><br><span class="line">    destroy: [],</span><br><span class="line">    pre: [],</span><br><span class="line">    post: [],</span><br><span class="line">  &#125;;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">const</span> api: DOMAPI = domApi !== <span class="literal">undefined</span> ? domApi : htmlDomApi;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; hooks.length; ++i) &#123;</span><br><span class="line">    cbs[hooks[i]] = [];</span><br><span class="line">    <span class="keyword">for</span> (j = <span class="number">0</span>; j &lt; modules.length; ++j) &#123;</span><br><span class="line">      <span class="keyword">const</span> hook = modules[j][hooks[i]];</span><br><span class="line">      <span class="keyword">if</span> (hook !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">        (cbs[hooks[i]] <span class="keyword">as</span> any[]).push(hook);</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">emptyNodeAt</span>(<span class="params">elm: Element</span>) </span>&#123;</span><br><span class="line">    <span class="keyword">const</span> id = elm.id ? <span class="string">"#"</span> + elm.id : <span class="string">""</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// elm.className doesn't return a string when elm is an SVG element inside a shadowRoot.</span></span><br><span class="line">    <span class="comment">// https://stackoverflow.com/questions/29454340/detecting-classname-of-svganimatedstring</span></span><br><span class="line">    <span class="keyword">const</span> classes = elm.getAttribute(<span class="string">"class"</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">const</span> c = classes ? <span class="string">"."</span> + classes.split(<span class="string">" "</span>).join(<span class="string">"."</span>) : <span class="string">""</span>;</span><br><span class="line">    <span class="keyword">return</span> vnode(</span><br><span class="line">      api.tagName(elm).toLowerCase() + id + c,</span><br><span class="line">      &#123;&#125;,</span><br><span class="line">      [],</span><br><span class="line">      <span class="literal">undefined</span>,</span><br><span class="line">      elm</span><br><span class="line">    );</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">createRmCb</span>(<span class="params">childElm: Node, listeners: number</span>) </span>&#123;</span><br><span class="line">    <span class="keyword">return</span> <span class="function"><span class="keyword">function</span> <span class="title">rmCb</span>(<span class="params"></span>) </span>&#123;</span><br><span class="line">      <span class="keyword">if</span> (--listeners === <span class="number">0</span>) &#123;</span><br><span class="line">        <span class="keyword">const</span> parent = api.parentNode(childElm) <span class="keyword">as</span> Node;</span><br><span class="line">        api.removeChild(parent, childElm);</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">createElm</span>(<span class="params">vnode: VNode, insertedVnodeQueue: VNodeQueue</span>): <span class="title">Node</span> </span>&#123;</span><br><span class="line">    <span class="keyword">let</span> i: any;</span><br><span class="line">    <span class="keyword">let</span> data = vnode.data;</span><br><span class="line">    <span class="keyword">if</span> (data !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">      <span class="keyword">const</span> init = data.hook?.init;</span><br><span class="line">      <span class="keyword">if</span> (isDef(init)) &#123;</span><br><span class="line">        init(vnode);</span><br><span class="line">        data = vnode.data;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">const</span> children = vnode.children;</span><br><span class="line">    <span class="keyword">const</span> sel = vnode.sel;</span><br><span class="line">    <span class="keyword">if</span> (sel === <span class="string">"!"</span>) &#123;</span><br><span class="line">      <span class="keyword">if</span> (isUndef(vnode.text)) &#123;</span><br><span class="line">        vnode.text = <span class="string">""</span>;</span><br><span class="line">      &#125;</span><br><span class="line">      vnode.elm = api.createComment(vnode.text!);</span><br><span class="line">    &#125; <span class="keyword">else</span> <span class="keyword">if</span> (sel !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">      <span class="comment">// Parse selector</span></span><br><span class="line">      <span class="keyword">const</span> hashIdx = sel.indexOf(<span class="string">"#"</span>);</span><br><span class="line">      <span class="keyword">const</span> dotIdx = sel.indexOf(<span class="string">"."</span>, hashIdx);</span><br><span class="line">      <span class="keyword">const</span> hash = hashIdx &gt; <span class="number">0</span> ? hashIdx : sel.length;</span><br><span class="line">      <span class="keyword">const</span> dot = dotIdx &gt; <span class="number">0</span> ? dotIdx : sel.length;</span><br><span class="line">      <span class="keyword">const</span> tag =</span><br><span class="line">        hashIdx !== <span class="number">-1</span> || dotIdx !== <span class="number">-1</span></span><br><span class="line">          ? sel.slice(<span class="number">0</span>, <span class="built_in">Math</span>.min(hash, dot))</span><br><span class="line">          : sel;</span><br><span class="line">      <span class="keyword">const</span> elm = (vnode.elm =</span><br><span class="line">        isDef(data) &amp;&amp; isDef((i = data.ns))</span><br><span class="line">          ? api.createElementNS(i, tag, data)</span><br><span class="line">          : api.createElement(tag, data));</span><br><span class="line">      <span class="keyword">if</span> (hash &lt; dot) elm.setAttribute(<span class="string">"id"</span>, sel.slice(hash + <span class="number">1</span>, dot));</span><br><span class="line">      <span class="keyword">if</span> (dotIdx &gt; <span class="number">0</span>)</span><br><span class="line">        elm.setAttribute(<span class="string">"class"</span>, sel.slice(dot + <span class="number">1</span>).replace(<span class="regexp">/\./g</span>, <span class="string">" "</span>));</span><br><span class="line">      <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; cbs.create.length; ++i) cbs.create[i](emptyNode, vnode);</span><br><span class="line">      <span class="keyword">if</span> (is.array(children)) &#123;</span><br><span class="line">        <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; children.length; ++i) &#123;</span><br><span class="line">          <span class="keyword">const</span> ch = children[i];</span><br><span class="line">          <span class="keyword">if</span> (ch != <span class="literal">null</span>) &#123;</span><br><span class="line">            api.appendChild(elm, createElm(ch <span class="keyword">as</span> VNode, insertedVnodeQueue));</span><br><span class="line">          &#125;</span><br><span class="line">        &#125;</span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (is.primitive(vnode.text)) &#123;</span><br><span class="line">        api.appendChild(elm, api.createTextNode(vnode.text));</span><br><span class="line">      &#125;</span><br><span class="line">      <span class="keyword">const</span> hook = vnode.data!.hook;</span><br><span class="line">      <span class="keyword">if</span> (isDef(hook)) &#123;</span><br><span class="line">        hook.create?.(emptyNode, vnode);</span><br><span class="line">        <span class="keyword">if</span> (hook.insert) &#123;</span><br><span class="line">          insertedVnodeQueue.push(vnode);</span><br><span class="line">        &#125;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">      vnode.elm = api.createTextNode(vnode.text!);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> vnode.elm;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">addVnodes</span>(<span class="params"></span></span></span><br><span class="line"><span class="function"><span class="params">    parentElm: Node,</span></span></span><br><span class="line"><span class="function"><span class="params">    before: Node | null,</span></span></span><br><span class="line"><span class="function"><span class="params">    vnodes: VNode[],</span></span></span><br><span class="line"><span class="function"><span class="params">    startIdx: number,</span></span></span><br><span class="line"><span class="function"><span class="params">    endIdx: number,</span></span></span><br><span class="line"><span class="function"><span class="params">    insertedVnodeQueue: VNodeQueue</span></span></span><br><span class="line"><span class="function"><span class="params">  </span>) </span>&#123;</span><br><span class="line">    <span class="keyword">for</span> (; startIdx &lt;= endIdx; ++startIdx) &#123;</span><br><span class="line">      <span class="keyword">const</span> ch = vnodes[startIdx];</span><br><span class="line">      <span class="keyword">if</span> (ch != <span class="literal">null</span>) &#123;</span><br><span class="line">        api.insertBefore(parentElm, createElm(ch, insertedVnodeQueue), before);</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">invokeDestroyHook</span>(<span class="params">vnode: VNode</span>) </span>&#123;</span><br><span class="line">    <span class="keyword">const</span> data = vnode.data;</span><br><span class="line">    <span class="keyword">if</span> (data !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">      data?.hook?.destroy?.(vnode);</span><br><span class="line">      <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; cbs.destroy.length; ++i) cbs.destroy[i](vnode);</span><br><span class="line">      <span class="keyword">if</span> (vnode.children !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">let</span> j = <span class="number">0</span>; j &lt; vnode.children.length; ++j) &#123;</span><br><span class="line">          <span class="keyword">const</span> child = vnode.children[j];</span><br><span class="line">          <span class="keyword">if</span> (child != <span class="literal">null</span> &amp;&amp; <span class="keyword">typeof</span> child !== <span class="string">"string"</span>) &#123;</span><br><span class="line">            invokeDestroyHook(child);</span><br><span class="line">          &#125;</span><br><span class="line">        &#125;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">removeVnodes</span>(<span class="params"></span></span></span><br><span class="line"><span class="function"><span class="params">    parentElm: Node,</span></span></span><br><span class="line"><span class="function"><span class="params">    vnodes: VNode[],</span></span></span><br><span class="line"><span class="function"><span class="params">    startIdx: number,</span></span></span><br><span class="line"><span class="function"><span class="params">    endIdx: number</span></span></span><br><span class="line"><span class="function"><span class="params">  </span>): <span class="title">void</span> </span>&#123;</span><br><span class="line">    <span class="keyword">for</span> (; startIdx &lt;= endIdx; ++startIdx) &#123;</span><br><span class="line">      <span class="keyword">let</span> listeners: number;</span><br><span class="line">      <span class="keyword">let</span> rm: <span class="function"><span class="params">()</span> =&gt;</span> <span class="keyword">void</span>;</span><br><span class="line">      <span class="keyword">const</span> ch = vnodes[startIdx];</span><br><span class="line">      <span class="keyword">if</span> (ch != <span class="literal">null</span>) &#123;</span><br><span class="line">        <span class="keyword">if</span> (isDef(ch.sel)) &#123;</span><br><span class="line">          invokeDestroyHook(ch);</span><br><span class="line">          listeners = cbs.remove.length + <span class="number">1</span>;</span><br><span class="line">          rm = createRmCb(ch.elm!, listeners);</span><br><span class="line">          <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; cbs.remove.length; ++i) cbs.remove[i](ch, rm);</span><br><span class="line">          <span class="keyword">const</span> removeHook = ch?.data?.hook?.remove;</span><br><span class="line">          <span class="keyword">if</span> (isDef(removeHook)) &#123;</span><br><span class="line">            removeHook(ch, rm);</span><br><span class="line">          &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">            rm();</span><br><span class="line">          &#125;</span><br><span class="line">        &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">          <span class="comment">// Text node</span></span><br><span class="line">          api.removeChild(parentElm, ch.elm!);</span><br><span class="line">        &#125;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">updateChildren</span>(<span class="params"></span></span></span><br><span class="line"><span class="function"><span class="params">    parentElm: Node,</span></span></span><br><span class="line"><span class="function"><span class="params">    oldCh: VNode[],</span></span></span><br><span class="line"><span class="function"><span class="params">    newCh: VNode[],</span></span></span><br><span class="line"><span class="function"><span class="params">    insertedVnodeQueue: VNodeQueue</span></span></span><br><span class="line"><span class="function"><span class="params">  </span>) </span>&#123;</span><br><span class="line">    <span class="keyword">let</span> oldStartIdx = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">let</span> newStartIdx = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">let</span> oldEndIdx = oldCh.length - <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">let</span> oldStartVnode = oldCh[<span class="number">0</span>];</span><br><span class="line">    <span class="keyword">let</span> oldEndVnode = oldCh[oldEndIdx];</span><br><span class="line">    <span class="keyword">let</span> newEndIdx = newCh.length - <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">let</span> newStartVnode = newCh[<span class="number">0</span>];</span><br><span class="line">    <span class="keyword">let</span> newEndVnode = newCh[newEndIdx];</span><br><span class="line">    <span class="keyword">let</span> oldKeyToIdx: KeyToIndexMap | <span class="literal">undefined</span>;</span><br><span class="line">    <span class="keyword">let</span> idxInOld: number;</span><br><span class="line">    <span class="keyword">let</span> elmToMove: VNode;</span><br><span class="line">    <span class="keyword">let</span> before: any;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (oldStartIdx &lt;= oldEndIdx &amp;&amp; newStartIdx &lt;= newEndIdx) &#123;</span><br><span class="line">      <span class="keyword">if</span> (oldStartVnode == <span class="literal">null</span>) &#123;</span><br><span class="line">        oldStartVnode = oldCh[++oldStartIdx]; <span class="comment">// Vnode might have been moved left</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (oldEndVnode == <span class="literal">null</span>) &#123;</span><br><span class="line">        oldEndVnode = oldCh[--oldEndIdx];</span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (newStartVnode == <span class="literal">null</span>) &#123;</span><br><span class="line">        newStartVnode = newCh[++newStartIdx];</span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (newEndVnode == <span class="literal">null</span>) &#123;</span><br><span class="line">        newEndVnode = newCh[--newEndIdx];</span><br><span class="line">      <span class="comment">//开始和开始比对</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (sameVnode(oldStartVnode, newStartVnode)) &#123;</span><br><span class="line">        patchVnode(oldStartVnode, newStartVnode, insertedVnodeQueue);</span><br><span class="line">        oldStartVnode = oldCh[++oldStartIdx];</span><br><span class="line">        newStartVnode = newCh[++newStartIdx];</span><br><span class="line">      <span class="comment">//结束和结束比对</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (sameVnode(oldEndVnode, newEndVnode)) &#123;</span><br><span class="line">        patchVnode(oldEndVnode, newEndVnode, insertedVnodeQueue);</span><br><span class="line">        oldEndVnode = oldCh[--oldEndIdx];</span><br><span class="line">        newEndVnode = newCh[--newEndIdx];</span><br><span class="line">      <span class="comment">//旧children开始和新children结束比对</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (sameVnode(oldStartVnode, newEndVnode)) &#123;</span><br><span class="line">        <span class="comment">// Vnode moved right</span></span><br><span class="line">        patchVnode(oldStartVnode, newEndVnode, insertedVnodeQueue);</span><br><span class="line">        api.insertBefore(</span><br><span class="line">          parentElm,</span><br><span class="line">          oldStartVnode.elm!,</span><br><span class="line">          api.nextSibling(oldEndVnode.elm!)</span><br><span class="line">        );</span><br><span class="line">        oldStartVnode = oldCh[++oldStartIdx];</span><br><span class="line">        newEndVnode = newCh[--newEndIdx];</span><br><span class="line">      <span class="comment">//旧children结束和新children开始比对</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (sameVnode(oldEndVnode, newStartVnode)) &#123;</span><br><span class="line">        <span class="comment">// Vnode moved left</span></span><br><span class="line">        patchVnode(oldEndVnode, newStartVnode, insertedVnodeQueue);</span><br><span class="line">        api.insertBefore(parentElm, oldEndVnode.elm!, oldStartVnode.elm!);</span><br><span class="line">        oldEndVnode = oldCh[--oldEndIdx];</span><br><span class="line">        newStartVnode = newCh[++newStartIdx];</span><br><span class="line">      <span class="comment">//以上比对都未命中</span></span><br><span class="line">      &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">        <span class="keyword">if</span> (oldKeyToIdx === <span class="literal">undefined</span>) &#123;</span><br><span class="line">          oldKeyToIdx = createKeyToOldIdx(oldCh, oldStartIdx, oldEndIdx);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="comment">//拿新节点key,能否对应上oldChildren中某个节点的key</span></span><br><span class="line">        idxInOld = oldKeyToIdx[newStartVnode.key <span class="keyword">as</span> string];</span><br><span class="line">        <span class="comment">//没对应导上</span></span><br><span class="line">        <span class="keyword">if</span> (isUndef(idxInOld)) &#123;</span><br><span class="line">          <span class="comment">// New element</span></span><br><span class="line">          api.insertBefore(</span><br><span class="line">            parentElm,</span><br><span class="line">            createElm(newStartVnode, insertedVnodeQueue),</span><br><span class="line">            oldStartVnode.elm!</span><br><span class="line">          );</span><br><span class="line">        <span class="comment">//对应上了</span></span><br><span class="line">        &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">          <span class="comment">//对应上key的节点</span></span><br><span class="line">          elmToMove = oldCh[idxInOld];</span><br><span class="line">          <span class="comment">//sel是否相等（sameVnode()的条件）</span></span><br><span class="line">          <span class="keyword">if</span> (elmToMove.sel !== newStartVnode.sel) &#123;</span><br><span class="line">            <span class="comment">//新建</span></span><br><span class="line">            api.insertBefore(</span><br><span class="line">              parentElm,</span><br><span class="line">              createElm(newStartVnode, insertedVnodeQueue),</span><br><span class="line">              oldStartVnode.elm!</span><br><span class="line">            );</span><br><span class="line">          <span class="comment">//sel相等， key相等</span></span><br><span class="line">          &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">            patchVnode(elmToMove, newStartVnode, insertedVnodeQueue);</span><br><span class="line">            oldCh[idxInOld] = <span class="literal">undefined</span> <span class="keyword">as</span> any;</span><br><span class="line">            api.insertBefore(parentElm, elmToMove.elm!, oldStartVnode.elm!);</span><br><span class="line">          &#125;</span><br><span class="line">        &#125;</span><br><span class="line">        newStartVnode = newCh[++newStartIdx];</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">if</span> (oldStartIdx &lt;= oldEndIdx || newStartIdx &lt;= newEndIdx) &#123;</span><br><span class="line">      <span class="keyword">if</span> (oldStartIdx &gt; oldEndIdx) &#123;</span><br><span class="line">        before = newCh[newEndIdx + <span class="number">1</span>] == <span class="literal">null</span> ? <span class="literal">null</span> : newCh[newEndIdx + <span class="number">1</span>].elm;</span><br><span class="line">        addVnodes(</span><br><span class="line">          parentElm,</span><br><span class="line">          before,</span><br><span class="line">          newCh,</span><br><span class="line">          newStartIdx,</span><br><span class="line">          newEndIdx,</span><br><span class="line">          insertedVnodeQueue</span><br><span class="line">        );</span><br><span class="line">      &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">        removeVnodes(parentElm, oldCh, oldStartIdx, oldEndIdx);</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">patchVnode</span>(<span class="params"></span></span></span><br><span class="line"><span class="function"><span class="params">    oldVnode: VNode,</span></span></span><br><span class="line"><span class="function"><span class="params">    vnode: VNode,</span></span></span><br><span class="line"><span class="function"><span class="params">    insertedVnodeQueue: VNodeQueue</span></span></span><br><span class="line"><span class="function"><span class="params">  </span>) </span>&#123;</span><br><span class="line">    <span class="keyword">const</span> hook = vnode.data?.hook;</span><br><span class="line">    hook?.prepatch?.(oldVnode, vnode);</span><br><span class="line"></span><br><span class="line">    <span class="comment">//设置vnode.elm</span></span><br><span class="line">    <span class="keyword">const</span> elm = (vnode.elm = oldVnode.elm)!;</span><br><span class="line">    <span class="comment">//旧的children</span></span><br><span class="line">    <span class="keyword">const</span> oldCh = oldVnode.children <span class="keyword">as</span> VNode[];</span><br><span class="line">    <span class="comment">//新的children</span></span><br><span class="line">    <span class="keyword">const</span> ch = vnode.children <span class="keyword">as</span> VNode[];</span><br><span class="line">  </span><br><span class="line">    <span class="keyword">if</span> (oldVnode === vnode) <span class="keyword">return</span>;</span><br><span class="line">    <span class="keyword">if</span> (vnode.data !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">      <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; cbs.update.length; ++i)</span><br><span class="line">        cbs.update[i](oldVnode, vnode);</span><br><span class="line">      vnode.data.hook?.update?.(oldVnode, vnode);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">//新的vnode.text === undefined (vnode.children !== undefined)</span></span><br><span class="line">    <span class="keyword">if</span> (isUndef(vnode.text)) &#123;</span><br><span class="line">      <span class="comment">//新旧都有children</span></span><br><span class="line">      <span class="keyword">if</span> (isDef(oldCh) &amp;&amp; isDef(ch)) &#123;</span><br><span class="line">        <span class="keyword">if</span> (oldCh !== ch) updateChildren(elm, oldCh, ch, insertedVnodeQueue);</span><br><span class="line">      <span class="comment">//新children有，旧children无，（旧vnode可能有text）</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (isDef(ch)) &#123;</span><br><span class="line">        <span class="comment">//清空text</span></span><br><span class="line">        <span class="keyword">if</span> (isDef(oldVnode.text)) api.setTextContent(elm, <span class="string">""</span>);</span><br><span class="line">        <span class="comment">//添加children</span></span><br><span class="line">        addVnodes(elm, <span class="literal">null</span>, ch, <span class="number">0</span>, ch.length - <span class="number">1</span>, insertedVnodeQueue);</span><br><span class="line">      <span class="comment">//旧children有，新children无</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (isDef(oldCh)) &#123;</span><br><span class="line">        <span class="comment">//移除旧children</span></span><br><span class="line">        removeVnodes(elm, oldCh, <span class="number">0</span>, oldCh.length - <span class="number">1</span>);</span><br><span class="line">      <span class="comment">//旧text有值</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (isDef(oldVnode.text)) &#123;</span><br><span class="line">        <span class="comment">//散出旧text</span></span><br><span class="line">        api.setTextContent(elm, <span class="string">""</span>);</span><br><span class="line">      &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">//新的vnode.text !== undefined (vnode.children === undefined)</span></span><br><span class="line">    <span class="comment">//新的vnode.text !== 旧的vnode.text</span></span><br><span class="line">    &#125; <span class="keyword">else</span> <span class="keyword">if</span> (oldVnode.text !== vnode.text) &#123;</span><br><span class="line">      <span class="comment">//移除旧children</span></span><br><span class="line">      <span class="keyword">if</span> (isDef(oldCh)) &#123;</span><br><span class="line">        removeVnodes(elm, oldCh, <span class="number">0</span>, oldCh.length - <span class="number">1</span>);</span><br><span class="line">      &#125;</span><br><span class="line">      <span class="comment">//设置新text</span></span><br><span class="line">      api.setTextContent(elm, vnode.text!);</span><br><span class="line">    &#125;</span><br><span class="line">    hook?.postpatch?.(oldVnode, vnode);</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">return</span> <span class="function"><span class="keyword">function</span> <span class="title">patch</span>(<span class="params">oldVnode: VNode | Element, vnode: VNode</span>): <span class="title">VNode</span> </span>&#123;</span><br><span class="line">    <span class="keyword">let</span> i: number, <span class="attr">elm</span>: Node, <span class="attr">parent</span>: Node;</span><br><span class="line">    <span class="keyword">const</span> insertedVnodeQueue: VNodeQueue = [];</span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; cbs.pre.length; ++i) cbs.pre[i]();</span><br><span class="line">    <span class="comment">//第一个参数是否是vnode</span></span><br><span class="line">    <span class="keyword">if</span> (!isVnode(oldVnode)) &#123;</span><br><span class="line">      <span class="comment">//创建一个空的vnode，关联到这个实际的DOM元素,</span></span><br><span class="line">      <span class="comment">//对应patch(container, vnode)的container</span></span><br><span class="line">      oldVnode = emptyNodeAt(oldVnode);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">//相同的vnode(key和sel都相等)</span></span><br><span class="line">    <span class="keyword">if</span> (sameVnode(oldVnode, vnode)) &#123;</span><br><span class="line">      <span class="comment">//对比两个vnode</span></span><br><span class="line">      patchVnode(oldVnode, vnode, insertedVnodeQueue);</span><br><span class="line"></span><br><span class="line">    <span class="comment">//不同的vnode， 直接删掉重建</span></span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">      elm = oldVnode.elm!;</span><br><span class="line">      parent = api.parentNode(elm) <span class="keyword">as</span> Node;</span><br><span class="line">      <span class="comment">//重建</span></span><br><span class="line">      createElm(vnode, insertedVnodeQueue);</span><br><span class="line"></span><br><span class="line">      <span class="keyword">if</span> (parent !== <span class="literal">null</span>) &#123;</span><br><span class="line">        api.insertBefore(parent, vnode.elm!, api.nextSibling(elm));</span><br><span class="line">        removeVnodes(parent, [oldVnode], <span class="number">0</span>, <span class="number">0</span>);</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; insertedVnodeQueue.length; ++i) &#123;</span><br><span class="line">      insertedVnodeQueue[i].data!.hook!.insert!(insertedVnodeQueue[i]);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; cbs.post.length; ++i) cbs.post[i]();</span><br><span class="line">    <span class="keyword">return</span> vnode;</span><br><span class="line">  &#125;;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+]]></content>
+      <categories>
+        <category>前端</category>
+        <category>Index</category>
+      </categories>
+      <tags>
+        <tag>diff</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>Javascript(0x06)-js异步中的任务队列</title>
     <url>/2020/10/02/%E5%89%8D%E7%AB%AF/JavaScript/Javascript(0x06)-js%E5%BC%82%E6%AD%A5%E4%B8%AD%E7%9A%84%E4%BB%BB%E5%8A%A1%E9%98%9F%E5%88%97/</url>
     <content><![CDATA[<h2 id="事件循环与任务队列"><a href="#事件循环与任务队列" class="headerlink" title="事件循环与任务队列"></a>事件循环与任务队列</h2><h3 id="1-事件处理流程"><a href="#1-事件处理流程" class="headerlink" title="1 事件处理流程"></a>1 事件处理流程</h3><ol>
@@ -3608,20 +3622,6 @@
         <tag>异步编程</tag>
         <tag>任务队列</tag>
         <tag>事件循环</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>虚拟DOM的diff算法（snabbdom源码分析）</title>
-    <url>/2020/08/02/%E5%89%8D%E7%AB%AF/Index/snabbdom-diff/</url>
-    <content><![CDATA[<figure class="highlight js"><table><tr><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; Module &#125; <span class="keyword">from</span> <span class="string">"./modules/module"</span>;</span><br><span class="line"><span class="keyword">import</span> &#123; vnode, VNode &#125; <span class="keyword">from</span> <span class="string">"./vnode"</span>;</span><br><span class="line"><span class="keyword">import</span> * <span class="keyword">as</span> is <span class="keyword">from</span> <span class="string">"./is"</span>;</span><br><span class="line"><span class="keyword">import</span> &#123; htmlDomApi, DOMAPI &#125; <span class="keyword">from</span> <span class="string">"./htmldomapi"</span>;</span><br><span class="line"></span><br><span class="line">type NonUndefined&lt;T&gt; = T extends <span class="literal">undefined</span> ? never : T;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">isUndef</span>(<span class="params">s: any</span>): <span class="title">boolean</span> </span>&#123;</span><br><span class="line">  <span class="keyword">return</span> s === <span class="literal">undefined</span>;</span><br><span class="line">&#125;</span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">isDef</span>&lt;<span class="title">A</span>&gt;(<span class="params">s: A</span>): <span class="title">s</span> <span class="title">is</span> <span class="title">NonUndefined</span>&lt;<span class="title">A</span>&gt; </span>&#123;</span><br><span class="line">  <span class="keyword">return</span> s !== <span class="literal">undefined</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">type VNodeQueue = VNode[];</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> emptyNode = vnode(<span class="string">""</span>, &#123;&#125;, [], <span class="literal">undefined</span>, <span class="literal">undefined</span>);</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">sameVnode</span>(<span class="params">vnode1: VNode, vnode2: VNode</span>): <span class="title">boolean</span> </span>&#123;</span><br><span class="line">  <span class="keyword">const</span> isSameKey = vnode1.key === vnode2.key;</span><br><span class="line">  <span class="keyword">const</span> isSameIs = vnode1.data?.is === vnode2.data?.is;</span><br><span class="line">  <span class="keyword">const</span> isSameSel = vnode1.sel === vnode2.sel;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">return</span> isSameSel &amp;&amp; isSameKey &amp;&amp; isSameIs;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">isVnode</span>(<span class="params">vnode: any</span>): <span class="title">vnode</span> <span class="title">is</span> <span class="title">VNode</span> </span>&#123;</span><br><span class="line">  <span class="keyword">return</span> vnode.sel !== <span class="literal">undefined</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">type KeyToIndexMap = &#123; [key: string]: number &#125;;</span><br><span class="line"></span><br><span class="line">type ArraysOf&lt;T&gt; = &#123;</span><br><span class="line">  [K <span class="keyword">in</span> keyof T]: <span class="built_in">Array</span>&lt;T[K]&gt;;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line">type ModuleHooks = ArraysOf&lt;Required&lt;Module&gt;&gt;;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">function</span> <span class="title">createKeyToOldIdx</span>(<span class="params"></span></span></span><br><span class="line"><span class="function"><span class="params">  children: VNode[],</span></span></span><br><span class="line"><span class="function"><span class="params">  beginIdx: number,</span></span></span><br><span class="line"><span class="function"><span class="params">  endIdx: number</span></span></span><br><span class="line"><span class="function"><span class="params"></span>): <span class="title">KeyToIndexMap</span> </span>&#123;</span><br><span class="line">  <span class="keyword">const</span> map: KeyToIndexMap = &#123;&#125;;</span><br><span class="line">  <span class="keyword">for</span> (<span class="keyword">let</span> i = beginIdx; i &lt;= endIdx; ++i) &#123;</span><br><span class="line">    <span class="keyword">const</span> key = children[i]?.key;</span><br><span class="line">    <span class="keyword">if</span> (key !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">      map[key <span class="keyword">as</span> string] = i;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">return</span> map;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> hooks: <span class="built_in">Array</span>&lt;keyof Module&gt; = [</span><br><span class="line">  <span class="string">"create"</span>,</span><br><span class="line">  <span class="string">"update"</span>,</span><br><span class="line">  <span class="string">"remove"</span>,</span><br><span class="line">  <span class="string">"destroy"</span>,</span><br><span class="line">  <span class="string">"pre"</span>,</span><br><span class="line">  <span class="string">"post"</span>,</span><br><span class="line">];</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="function"><span class="keyword">function</span> <span class="title">init</span>(<span class="params">modules: Array&lt;Partial&lt;Module&gt;&gt;, domApi?: DOMAPI</span>) </span>&#123;</span><br><span class="line">  <span class="keyword">let</span> i: number;</span><br><span class="line">  <span class="keyword">let</span> j: number;</span><br><span class="line">  <span class="keyword">const</span> cbs: ModuleHooks = &#123;</span><br><span class="line">    create: [],</span><br><span class="line">    update: [],</span><br><span class="line">    remove: [],</span><br><span class="line">    destroy: [],</span><br><span class="line">    pre: [],</span><br><span class="line">    post: [],</span><br><span class="line">  &#125;;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">const</span> api: DOMAPI = domApi !== <span class="literal">undefined</span> ? domApi : htmlDomApi;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; hooks.length; ++i) &#123;</span><br><span class="line">    cbs[hooks[i]] = [];</span><br><span class="line">    <span class="keyword">for</span> (j = <span class="number">0</span>; j &lt; modules.length; ++j) &#123;</span><br><span class="line">      <span class="keyword">const</span> hook = modules[j][hooks[i]];</span><br><span class="line">      <span class="keyword">if</span> (hook !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">        (cbs[hooks[i]] <span class="keyword">as</span> any[]).push(hook);</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">emptyNodeAt</span>(<span class="params">elm: Element</span>) </span>&#123;</span><br><span class="line">    <span class="keyword">const</span> id = elm.id ? <span class="string">"#"</span> + elm.id : <span class="string">""</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// elm.className doesn't return a string when elm is an SVG element inside a shadowRoot.</span></span><br><span class="line">    <span class="comment">// https://stackoverflow.com/questions/29454340/detecting-classname-of-svganimatedstring</span></span><br><span class="line">    <span class="keyword">const</span> classes = elm.getAttribute(<span class="string">"class"</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">const</span> c = classes ? <span class="string">"."</span> + classes.split(<span class="string">" "</span>).join(<span class="string">"."</span>) : <span class="string">""</span>;</span><br><span class="line">    <span class="keyword">return</span> vnode(</span><br><span class="line">      api.tagName(elm).toLowerCase() + id + c,</span><br><span class="line">      &#123;&#125;,</span><br><span class="line">      [],</span><br><span class="line">      <span class="literal">undefined</span>,</span><br><span class="line">      elm</span><br><span class="line">    );</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">createRmCb</span>(<span class="params">childElm: Node, listeners: number</span>) </span>&#123;</span><br><span class="line">    <span class="keyword">return</span> <span class="function"><span class="keyword">function</span> <span class="title">rmCb</span>(<span class="params"></span>) </span>&#123;</span><br><span class="line">      <span class="keyword">if</span> (--listeners === <span class="number">0</span>) &#123;</span><br><span class="line">        <span class="keyword">const</span> parent = api.parentNode(childElm) <span class="keyword">as</span> Node;</span><br><span class="line">        api.removeChild(parent, childElm);</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">createElm</span>(<span class="params">vnode: VNode, insertedVnodeQueue: VNodeQueue</span>): <span class="title">Node</span> </span>&#123;</span><br><span class="line">    <span class="keyword">let</span> i: any;</span><br><span class="line">    <span class="keyword">let</span> data = vnode.data;</span><br><span class="line">    <span class="keyword">if</span> (data !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">      <span class="keyword">const</span> init = data.hook?.init;</span><br><span class="line">      <span class="keyword">if</span> (isDef(init)) &#123;</span><br><span class="line">        init(vnode);</span><br><span class="line">        data = vnode.data;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">const</span> children = vnode.children;</span><br><span class="line">    <span class="keyword">const</span> sel = vnode.sel;</span><br><span class="line">    <span class="keyword">if</span> (sel === <span class="string">"!"</span>) &#123;</span><br><span class="line">      <span class="keyword">if</span> (isUndef(vnode.text)) &#123;</span><br><span class="line">        vnode.text = <span class="string">""</span>;</span><br><span class="line">      &#125;</span><br><span class="line">      vnode.elm = api.createComment(vnode.text!);</span><br><span class="line">    &#125; <span class="keyword">else</span> <span class="keyword">if</span> (sel !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">      <span class="comment">// Parse selector</span></span><br><span class="line">      <span class="keyword">const</span> hashIdx = sel.indexOf(<span class="string">"#"</span>);</span><br><span class="line">      <span class="keyword">const</span> dotIdx = sel.indexOf(<span class="string">"."</span>, hashIdx);</span><br><span class="line">      <span class="keyword">const</span> hash = hashIdx &gt; <span class="number">0</span> ? hashIdx : sel.length;</span><br><span class="line">      <span class="keyword">const</span> dot = dotIdx &gt; <span class="number">0</span> ? dotIdx : sel.length;</span><br><span class="line">      <span class="keyword">const</span> tag =</span><br><span class="line">        hashIdx !== <span class="number">-1</span> || dotIdx !== <span class="number">-1</span></span><br><span class="line">          ? sel.slice(<span class="number">0</span>, <span class="built_in">Math</span>.min(hash, dot))</span><br><span class="line">          : sel;</span><br><span class="line">      <span class="keyword">const</span> elm = (vnode.elm =</span><br><span class="line">        isDef(data) &amp;&amp; isDef((i = data.ns))</span><br><span class="line">          ? api.createElementNS(i, tag, data)</span><br><span class="line">          : api.createElement(tag, data));</span><br><span class="line">      <span class="keyword">if</span> (hash &lt; dot) elm.setAttribute(<span class="string">"id"</span>, sel.slice(hash + <span class="number">1</span>, dot));</span><br><span class="line">      <span class="keyword">if</span> (dotIdx &gt; <span class="number">0</span>)</span><br><span class="line">        elm.setAttribute(<span class="string">"class"</span>, sel.slice(dot + <span class="number">1</span>).replace(<span class="regexp">/\./g</span>, <span class="string">" "</span>));</span><br><span class="line">      <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; cbs.create.length; ++i) cbs.create[i](emptyNode, vnode);</span><br><span class="line">      <span class="keyword">if</span> (is.array(children)) &#123;</span><br><span class="line">        <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; children.length; ++i) &#123;</span><br><span class="line">          <span class="keyword">const</span> ch = children[i];</span><br><span class="line">          <span class="keyword">if</span> (ch != <span class="literal">null</span>) &#123;</span><br><span class="line">            api.appendChild(elm, createElm(ch <span class="keyword">as</span> VNode, insertedVnodeQueue));</span><br><span class="line">          &#125;</span><br><span class="line">        &#125;</span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (is.primitive(vnode.text)) &#123;</span><br><span class="line">        api.appendChild(elm, api.createTextNode(vnode.text));</span><br><span class="line">      &#125;</span><br><span class="line">      <span class="keyword">const</span> hook = vnode.data!.hook;</span><br><span class="line">      <span class="keyword">if</span> (isDef(hook)) &#123;</span><br><span class="line">        hook.create?.(emptyNode, vnode);</span><br><span class="line">        <span class="keyword">if</span> (hook.insert) &#123;</span><br><span class="line">          insertedVnodeQueue.push(vnode);</span><br><span class="line">        &#125;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">      vnode.elm = api.createTextNode(vnode.text!);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> vnode.elm;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">addVnodes</span>(<span class="params"></span></span></span><br><span class="line"><span class="function"><span class="params">    parentElm: Node,</span></span></span><br><span class="line"><span class="function"><span class="params">    before: Node | null,</span></span></span><br><span class="line"><span class="function"><span class="params">    vnodes: VNode[],</span></span></span><br><span class="line"><span class="function"><span class="params">    startIdx: number,</span></span></span><br><span class="line"><span class="function"><span class="params">    endIdx: number,</span></span></span><br><span class="line"><span class="function"><span class="params">    insertedVnodeQueue: VNodeQueue</span></span></span><br><span class="line"><span class="function"><span class="params">  </span>) </span>&#123;</span><br><span class="line">    <span class="keyword">for</span> (; startIdx &lt;= endIdx; ++startIdx) &#123;</span><br><span class="line">      <span class="keyword">const</span> ch = vnodes[startIdx];</span><br><span class="line">      <span class="keyword">if</span> (ch != <span class="literal">null</span>) &#123;</span><br><span class="line">        api.insertBefore(parentElm, createElm(ch, insertedVnodeQueue), before);</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">invokeDestroyHook</span>(<span class="params">vnode: VNode</span>) </span>&#123;</span><br><span class="line">    <span class="keyword">const</span> data = vnode.data;</span><br><span class="line">    <span class="keyword">if</span> (data !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">      data?.hook?.destroy?.(vnode);</span><br><span class="line">      <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; cbs.destroy.length; ++i) cbs.destroy[i](vnode);</span><br><span class="line">      <span class="keyword">if</span> (vnode.children !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">let</span> j = <span class="number">0</span>; j &lt; vnode.children.length; ++j) &#123;</span><br><span class="line">          <span class="keyword">const</span> child = vnode.children[j];</span><br><span class="line">          <span class="keyword">if</span> (child != <span class="literal">null</span> &amp;&amp; <span class="keyword">typeof</span> child !== <span class="string">"string"</span>) &#123;</span><br><span class="line">            invokeDestroyHook(child);</span><br><span class="line">          &#125;</span><br><span class="line">        &#125;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">removeVnodes</span>(<span class="params"></span></span></span><br><span class="line"><span class="function"><span class="params">    parentElm: Node,</span></span></span><br><span class="line"><span class="function"><span class="params">    vnodes: VNode[],</span></span></span><br><span class="line"><span class="function"><span class="params">    startIdx: number,</span></span></span><br><span class="line"><span class="function"><span class="params">    endIdx: number</span></span></span><br><span class="line"><span class="function"><span class="params">  </span>): <span class="title">void</span> </span>&#123;</span><br><span class="line">    <span class="keyword">for</span> (; startIdx &lt;= endIdx; ++startIdx) &#123;</span><br><span class="line">      <span class="keyword">let</span> listeners: number;</span><br><span class="line">      <span class="keyword">let</span> rm: <span class="function"><span class="params">()</span> =&gt;</span> <span class="keyword">void</span>;</span><br><span class="line">      <span class="keyword">const</span> ch = vnodes[startIdx];</span><br><span class="line">      <span class="keyword">if</span> (ch != <span class="literal">null</span>) &#123;</span><br><span class="line">        <span class="keyword">if</span> (isDef(ch.sel)) &#123;</span><br><span class="line">          invokeDestroyHook(ch);</span><br><span class="line">          listeners = cbs.remove.length + <span class="number">1</span>;</span><br><span class="line">          rm = createRmCb(ch.elm!, listeners);</span><br><span class="line">          <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; cbs.remove.length; ++i) cbs.remove[i](ch, rm);</span><br><span class="line">          <span class="keyword">const</span> removeHook = ch?.data?.hook?.remove;</span><br><span class="line">          <span class="keyword">if</span> (isDef(removeHook)) &#123;</span><br><span class="line">            removeHook(ch, rm);</span><br><span class="line">          &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">            rm();</span><br><span class="line">          &#125;</span><br><span class="line">        &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">          <span class="comment">// Text node</span></span><br><span class="line">          api.removeChild(parentElm, ch.elm!);</span><br><span class="line">        &#125;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">updateChildren</span>(<span class="params"></span></span></span><br><span class="line"><span class="function"><span class="params">    parentElm: Node,</span></span></span><br><span class="line"><span class="function"><span class="params">    oldCh: VNode[],</span></span></span><br><span class="line"><span class="function"><span class="params">    newCh: VNode[],</span></span></span><br><span class="line"><span class="function"><span class="params">    insertedVnodeQueue: VNodeQueue</span></span></span><br><span class="line"><span class="function"><span class="params">  </span>) </span>&#123;</span><br><span class="line">    <span class="keyword">let</span> oldStartIdx = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">let</span> newStartIdx = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">let</span> oldEndIdx = oldCh.length - <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">let</span> oldStartVnode = oldCh[<span class="number">0</span>];</span><br><span class="line">    <span class="keyword">let</span> oldEndVnode = oldCh[oldEndIdx];</span><br><span class="line">    <span class="keyword">let</span> newEndIdx = newCh.length - <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">let</span> newStartVnode = newCh[<span class="number">0</span>];</span><br><span class="line">    <span class="keyword">let</span> newEndVnode = newCh[newEndIdx];</span><br><span class="line">    <span class="keyword">let</span> oldKeyToIdx: KeyToIndexMap | <span class="literal">undefined</span>;</span><br><span class="line">    <span class="keyword">let</span> idxInOld: number;</span><br><span class="line">    <span class="keyword">let</span> elmToMove: VNode;</span><br><span class="line">    <span class="keyword">let</span> before: any;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (oldStartIdx &lt;= oldEndIdx &amp;&amp; newStartIdx &lt;= newEndIdx) &#123;</span><br><span class="line">      <span class="keyword">if</span> (oldStartVnode == <span class="literal">null</span>) &#123;</span><br><span class="line">        oldStartVnode = oldCh[++oldStartIdx]; <span class="comment">// Vnode might have been moved left</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (oldEndVnode == <span class="literal">null</span>) &#123;</span><br><span class="line">        oldEndVnode = oldCh[--oldEndIdx];</span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (newStartVnode == <span class="literal">null</span>) &#123;</span><br><span class="line">        newStartVnode = newCh[++newStartIdx];</span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (newEndVnode == <span class="literal">null</span>) &#123;</span><br><span class="line">        newEndVnode = newCh[--newEndIdx];</span><br><span class="line">      <span class="comment">//开始和开始比对</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (sameVnode(oldStartVnode, newStartVnode)) &#123;</span><br><span class="line">        patchVnode(oldStartVnode, newStartVnode, insertedVnodeQueue);</span><br><span class="line">        oldStartVnode = oldCh[++oldStartIdx];</span><br><span class="line">        newStartVnode = newCh[++newStartIdx];</span><br><span class="line">      <span class="comment">//结束和结束比对</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (sameVnode(oldEndVnode, newEndVnode)) &#123;</span><br><span class="line">        patchVnode(oldEndVnode, newEndVnode, insertedVnodeQueue);</span><br><span class="line">        oldEndVnode = oldCh[--oldEndIdx];</span><br><span class="line">        newEndVnode = newCh[--newEndIdx];</span><br><span class="line">      <span class="comment">//旧children开始和新children结束比对</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (sameVnode(oldStartVnode, newEndVnode)) &#123;</span><br><span class="line">        <span class="comment">// Vnode moved right</span></span><br><span class="line">        patchVnode(oldStartVnode, newEndVnode, insertedVnodeQueue);</span><br><span class="line">        api.insertBefore(</span><br><span class="line">          parentElm,</span><br><span class="line">          oldStartVnode.elm!,</span><br><span class="line">          api.nextSibling(oldEndVnode.elm!)</span><br><span class="line">        );</span><br><span class="line">        oldStartVnode = oldCh[++oldStartIdx];</span><br><span class="line">        newEndVnode = newCh[--newEndIdx];</span><br><span class="line">      <span class="comment">//旧children结束和新children开始比对</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (sameVnode(oldEndVnode, newStartVnode)) &#123;</span><br><span class="line">        <span class="comment">// Vnode moved left</span></span><br><span class="line">        patchVnode(oldEndVnode, newStartVnode, insertedVnodeQueue);</span><br><span class="line">        api.insertBefore(parentElm, oldEndVnode.elm!, oldStartVnode.elm!);</span><br><span class="line">        oldEndVnode = oldCh[--oldEndIdx];</span><br><span class="line">        newStartVnode = newCh[++newStartIdx];</span><br><span class="line">      <span class="comment">//以上比对都未命中</span></span><br><span class="line">      &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">        <span class="keyword">if</span> (oldKeyToIdx === <span class="literal">undefined</span>) &#123;</span><br><span class="line">          oldKeyToIdx = createKeyToOldIdx(oldCh, oldStartIdx, oldEndIdx);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="comment">//拿新节点key,能否对应上oldChildren中某个节点的key</span></span><br><span class="line">        idxInOld = oldKeyToIdx[newStartVnode.key <span class="keyword">as</span> string];</span><br><span class="line">        <span class="comment">//没对应导上</span></span><br><span class="line">        <span class="keyword">if</span> (isUndef(idxInOld)) &#123;</span><br><span class="line">          <span class="comment">// New element</span></span><br><span class="line">          api.insertBefore(</span><br><span class="line">            parentElm,</span><br><span class="line">            createElm(newStartVnode, insertedVnodeQueue),</span><br><span class="line">            oldStartVnode.elm!</span><br><span class="line">          );</span><br><span class="line">        <span class="comment">//对应上了</span></span><br><span class="line">        &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">          <span class="comment">//对应上key的节点</span></span><br><span class="line">          elmToMove = oldCh[idxInOld];</span><br><span class="line">          <span class="comment">//sel是否相等（sameVnode()的条件）</span></span><br><span class="line">          <span class="keyword">if</span> (elmToMove.sel !== newStartVnode.sel) &#123;</span><br><span class="line">            <span class="comment">//新建</span></span><br><span class="line">            api.insertBefore(</span><br><span class="line">              parentElm,</span><br><span class="line">              createElm(newStartVnode, insertedVnodeQueue),</span><br><span class="line">              oldStartVnode.elm!</span><br><span class="line">            );</span><br><span class="line">          <span class="comment">//sel相等， key相等</span></span><br><span class="line">          &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">            patchVnode(elmToMove, newStartVnode, insertedVnodeQueue);</span><br><span class="line">            oldCh[idxInOld] = <span class="literal">undefined</span> <span class="keyword">as</span> any;</span><br><span class="line">            api.insertBefore(parentElm, elmToMove.elm!, oldStartVnode.elm!);</span><br><span class="line">          &#125;</span><br><span class="line">        &#125;</span><br><span class="line">        newStartVnode = newCh[++newStartIdx];</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">if</span> (oldStartIdx &lt;= oldEndIdx || newStartIdx &lt;= newEndIdx) &#123;</span><br><span class="line">      <span class="keyword">if</span> (oldStartIdx &gt; oldEndIdx) &#123;</span><br><span class="line">        before = newCh[newEndIdx + <span class="number">1</span>] == <span class="literal">null</span> ? <span class="literal">null</span> : newCh[newEndIdx + <span class="number">1</span>].elm;</span><br><span class="line">        addVnodes(</span><br><span class="line">          parentElm,</span><br><span class="line">          before,</span><br><span class="line">          newCh,</span><br><span class="line">          newStartIdx,</span><br><span class="line">          newEndIdx,</span><br><span class="line">          insertedVnodeQueue</span><br><span class="line">        );</span><br><span class="line">      &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">        removeVnodes(parentElm, oldCh, oldStartIdx, oldEndIdx);</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">function</span> <span class="title">patchVnode</span>(<span class="params"></span></span></span><br><span class="line"><span class="function"><span class="params">    oldVnode: VNode,</span></span></span><br><span class="line"><span class="function"><span class="params">    vnode: VNode,</span></span></span><br><span class="line"><span class="function"><span class="params">    insertedVnodeQueue: VNodeQueue</span></span></span><br><span class="line"><span class="function"><span class="params">  </span>) </span>&#123;</span><br><span class="line">    <span class="keyword">const</span> hook = vnode.data?.hook;</span><br><span class="line">    hook?.prepatch?.(oldVnode, vnode);</span><br><span class="line"></span><br><span class="line">    <span class="comment">//设置vnode.elm</span></span><br><span class="line">    <span class="keyword">const</span> elm = (vnode.elm = oldVnode.elm)!;</span><br><span class="line">    <span class="comment">//旧的children</span></span><br><span class="line">    <span class="keyword">const</span> oldCh = oldVnode.children <span class="keyword">as</span> VNode[];</span><br><span class="line">    <span class="comment">//新的children</span></span><br><span class="line">    <span class="keyword">const</span> ch = vnode.children <span class="keyword">as</span> VNode[];</span><br><span class="line">  </span><br><span class="line">    <span class="keyword">if</span> (oldVnode === vnode) <span class="keyword">return</span>;</span><br><span class="line">    <span class="keyword">if</span> (vnode.data !== <span class="literal">undefined</span>) &#123;</span><br><span class="line">      <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; cbs.update.length; ++i)</span><br><span class="line">        cbs.update[i](oldVnode, vnode);</span><br><span class="line">      vnode.data.hook?.update?.(oldVnode, vnode);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">//新的vnode.text === undefined (vnode.children !== undefined)</span></span><br><span class="line">    <span class="keyword">if</span> (isUndef(vnode.text)) &#123;</span><br><span class="line">      <span class="comment">//新旧都有children</span></span><br><span class="line">      <span class="keyword">if</span> (isDef(oldCh) &amp;&amp; isDef(ch)) &#123;</span><br><span class="line">        <span class="keyword">if</span> (oldCh !== ch) updateChildren(elm, oldCh, ch, insertedVnodeQueue);</span><br><span class="line">      <span class="comment">//新children有，旧children无，（旧vnode可能有text）</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (isDef(ch)) &#123;</span><br><span class="line">        <span class="comment">//清空text</span></span><br><span class="line">        <span class="keyword">if</span> (isDef(oldVnode.text)) api.setTextContent(elm, <span class="string">""</span>);</span><br><span class="line">        <span class="comment">//添加children</span></span><br><span class="line">        addVnodes(elm, <span class="literal">null</span>, ch, <span class="number">0</span>, ch.length - <span class="number">1</span>, insertedVnodeQueue);</span><br><span class="line">      <span class="comment">//旧children有，新children无</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (isDef(oldCh)) &#123;</span><br><span class="line">        <span class="comment">//移除旧children</span></span><br><span class="line">        removeVnodes(elm, oldCh, <span class="number">0</span>, oldCh.length - <span class="number">1</span>);</span><br><span class="line">      <span class="comment">//旧text有值</span></span><br><span class="line">      &#125; <span class="keyword">else</span> <span class="keyword">if</span> (isDef(oldVnode.text)) &#123;</span><br><span class="line">        <span class="comment">//散出旧text</span></span><br><span class="line">        api.setTextContent(elm, <span class="string">""</span>);</span><br><span class="line">      &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">//新的vnode.text !== undefined (vnode.children === undefined)</span></span><br><span class="line">    <span class="comment">//新的vnode.text !== 旧的vnode.text</span></span><br><span class="line">    &#125; <span class="keyword">else</span> <span class="keyword">if</span> (oldVnode.text !== vnode.text) &#123;</span><br><span class="line">      <span class="comment">//移除旧children</span></span><br><span class="line">      <span class="keyword">if</span> (isDef(oldCh)) &#123;</span><br><span class="line">        removeVnodes(elm, oldCh, <span class="number">0</span>, oldCh.length - <span class="number">1</span>);</span><br><span class="line">      &#125;</span><br><span class="line">      <span class="comment">//设置新text</span></span><br><span class="line">      api.setTextContent(elm, vnode.text!);</span><br><span class="line">    &#125;</span><br><span class="line">    hook?.postpatch?.(oldVnode, vnode);</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">return</span> <span class="function"><span class="keyword">function</span> <span class="title">patch</span>(<span class="params">oldVnode: VNode | Element, vnode: VNode</span>): <span class="title">VNode</span> </span>&#123;</span><br><span class="line">    <span class="keyword">let</span> i: number, <span class="attr">elm</span>: Node, <span class="attr">parent</span>: Node;</span><br><span class="line">    <span class="keyword">const</span> insertedVnodeQueue: VNodeQueue = [];</span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; cbs.pre.length; ++i) cbs.pre[i]();</span><br><span class="line">    <span class="comment">//第一个参数是否是vnode</span></span><br><span class="line">    <span class="keyword">if</span> (!isVnode(oldVnode)) &#123;</span><br><span class="line">      <span class="comment">//创建一个空的vnode，关联到这个实际的DOM元素,</span></span><br><span class="line">      <span class="comment">//对应patch(container, vnode)的container</span></span><br><span class="line">      oldVnode = emptyNodeAt(oldVnode);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">//相同的vnode(key和sel都相等)</span></span><br><span class="line">    <span class="keyword">if</span> (sameVnode(oldVnode, vnode)) &#123;</span><br><span class="line">      <span class="comment">//对比两个vnode</span></span><br><span class="line">      patchVnode(oldVnode, vnode, insertedVnodeQueue);</span><br><span class="line"></span><br><span class="line">    <span class="comment">//不同的vnode， 直接删掉重建</span></span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">      elm = oldVnode.elm!;</span><br><span class="line">      parent = api.parentNode(elm) <span class="keyword">as</span> Node;</span><br><span class="line">      <span class="comment">//重建</span></span><br><span class="line">      createElm(vnode, insertedVnodeQueue);</span><br><span class="line"></span><br><span class="line">      <span class="keyword">if</span> (parent !== <span class="literal">null</span>) &#123;</span><br><span class="line">        api.insertBefore(parent, vnode.elm!, api.nextSibling(elm));</span><br><span class="line">        removeVnodes(parent, [oldVnode], <span class="number">0</span>, <span class="number">0</span>);</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; insertedVnodeQueue.length; ++i) &#123;</span><br><span class="line">      insertedVnodeQueue[i].data!.hook!.insert!(insertedVnodeQueue[i]);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; cbs.post.length; ++i) cbs.post[i]();</span><br><span class="line">    <span class="keyword">return</span> vnode;</span><br><span class="line">  &#125;;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-]]></content>
-      <categories>
-        <category>前端</category>
-        <category>Index</category>
-      </categories>
-      <tags>
-        <tag>diff</tag>
       </tags>
   </entry>
   <entry>
@@ -3944,433 +3944,6 @@
       </categories>
       <tags>
         <tag>react</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>将多个vue项目部署到一个腾讯云轻量应用服务器</title>
-    <url>/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/%E5%B0%86%E5%A4%9A%E4%B8%AAvue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E4%B8%80%E4%B8%AA%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/</url>
-    <content><![CDATA[<h2 id="0、前言-amp-问题描述"><a href="#0、前言-amp-问题描述" class="headerlink" title="0、前言&amp;问题描述"></a>0、前言&amp;问题描述</h2><blockquote>
-<p><strong>前言</strong></p>
-<p>关于腾讯云轻量服务器的使用，在CentOS上安装及使用nginx,  域名与服务器的绑定， 通过nginx部署项目、通过Xftp进行文件传输等问题可以参考我的上一篇文章：<a href>vue项目部署到腾讯云轻量应用服务器</a></p>
-<p>参考：<a href="https://juejin.cn/post/6844904183879958541" target="_blank" rel="noopener">使用nginx部署多个前端项目</a></p>
-</blockquote>
-<blockquote>
-<p><strong>问题描述</strong></p>
-<p>有一台腾讯云轻量应用服务器，有两个域名: a.com和b.com</p>
-<p>目标：通过nginx配置，使访问a.com时显示vue项目1， 访问b.com时显示vue项目2</p>
-</blockquote>
-<h2 id="1-将两个域名都解析到服务器的公网IP"><a href="#1-将两个域名都解析到服务器的公网IP" class="headerlink" title="1 将两个域名都解析到服务器的公网IP"></a>1 将两个域名都解析到服务器的公网IP</h2><blockquote>
-<p>两个域名都解析到这一个腾讯云轻量应用服务器的公网IP</p>
-<p>a.com和b.com的绑定操作都如下</p>
-</blockquote>
-<ul>
-<li>点击域名解析即会跳转到域名页面</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/%E5%B0%86%E5%A4%9A%E4%B8%AAvue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E4%B8%80%E4%B8%AA%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117231854143.png" alt="image-20211117231854143"></p>
-<ul>
-<li>选择一个要绑定域名点进去</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/%E5%B0%86%E5%A4%9A%E4%B8%AAvue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E4%B8%80%E4%B8%AA%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117232010168.png" alt="image-20211117232010168"></p>
-<ul>
-<li>需要添加两条记录<ul>
-<li>www和@  主机记录就填这两个值</li>
-</ul>
-</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/%E5%B0%86%E5%A4%9A%E4%B8%AAvue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E4%B8%80%E4%B8%AA%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117232121608.png" alt="image-20211117232121608"></p>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/%E5%B0%86%E5%A4%9A%E4%B8%AAvue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E4%B8%80%E4%B8%AA%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117232220529.png" alt="image-20211117232220529"></p>
-<ul>
-<li>完成以上绑定后，在浏览器输入域名就会解析为服务器域名，并显示下面部署的前端项目</li>
-</ul>
-<h2 id="2-将多个dist文件传输到服务器上"><a href="#2-将多个dist文件传输到服务器上" class="headerlink" title="2 将多个dist文件传输到服务器上"></a>2 将多个dist文件传输到服务器上</h2><ul>
-<li>在<code>/usr/local/nginx/html</code>下新建两文件夹data1和data2(文件名自定义，可区分即可)</li>
-<li>在data1中放vue项目1的dist文件夹下的文件（dist是vue打包的项目文件）</li>
-<li>在data2中放vue项目2的dist文件夹下的文件</li>
-<li>以上的文件传输操作通过<strong>Xftp</strong>实现，Xftp的传输如下图</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/%E5%B0%86%E5%A4%9A%E4%B8%AAvue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E4%B8%80%E4%B8%AA%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211120210421466.png" alt="image-20211120210421466"></p>
-<h2 id="3-修改nginx-conf配置文件"><a href="#3-修改nginx-conf配置文件" class="headerlink" title="3 修改nginx.conf配置文件"></a>3 修改nginx.conf配置文件</h2><ul>
-<li>通过配置不同的域名，实现不同项目的跳转</li>
-<li>当访问a.com时，解析的就是html/data1，跳转到的就是vue项目1</li>
-<li>当访问b.com时，解析的就是html/data2，跳转到的就是vue项目2</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">server &#123;</span><br><span class="line">     listen       80;</span><br><span class="line">     server_name  a.com;</span><br><span class="line"></span><br><span class="line">     location &#x2F; &#123;</span><br><span class="line">         root   html&#x2F;data1;</span><br><span class="line">         index  index.html index.htm;</span><br><span class="line">     &#125;</span><br><span class="line"> &#125;</span><br><span class="line"> </span><br><span class="line"> server &#123;</span><br><span class="line">     listen       80;</span><br><span class="line">     server_name  b.com;</span><br><span class="line"></span><br><span class="line">     location &#x2F; &#123;</span><br><span class="line">         root   html&#x2F;data2;</span><br><span class="line">         index  index.html index.htm;</span><br><span class="line">     &#125;</span><br><span class="line"> &#125;</span><br></pre></td></tr></table></figure>
-
-]]></content>
-      <categories>
-        <category>前端</category>
-        <category>Vue</category>
-      </categories>
-      <tags>
-        <tag>CentOS</tag>
-        <tag>vue</tag>
-        <tag>nginx</tag>
-        <tag>腾讯云</tag>
-        <tag>轻量应用服务器</tag>
-        <tag>部署</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>vue项目部署到腾讯云轻量应用服务器</title>
-    <url>/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/</url>
-    <content><![CDATA[<h1 id="vue项目部署到腾讯云轻量应用服务器"><a href="#vue项目部署到腾讯云轻量应用服务器" class="headerlink" title="vue项目部署到腾讯云轻量应用服务器"></a>vue项目部署到腾讯云轻量应用服务器</h1><h3 id="登录腾讯云并找到相应位置"><a href="#登录腾讯云并找到相应位置" class="headerlink" title="登录腾讯云并找到相应位置"></a>登录腾讯云并找到相应位置</h3><ul>
-<li>控制台</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117215931750.png" alt="image-20211117215931750"></p>
-<ul>
-<li>云产品</li>
-<li>轻量应用服务器</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117220002880.png" alt="image-20211117220002880"></p>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117220125535.png" alt="image-20211117220125535"></p>
-<h3 id="安装需要的系统（CentOS-7-6）"><a href="#安装需要的系统（CentOS-7-6）" class="headerlink" title="安装需要的系统（CentOS 7.6）"></a>安装需要的系统（CentOS 7.6）</h3><ul>
-<li>可以根据需要重置为需要的系统，没有限制</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117220247164.png" alt="image-20211117220247164"></p>
-<ul>
-<li>选择系统镜像</li>
-<li>安装<strong>CentOS 7.6</strong></li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117220452474.png" alt="image-20211117220452474"></p>
-<h3 id="重置服务器密码"><a href="#重置服务器密码" class="headerlink" title="重置服务器密码"></a>重置服务器密码</h3><ul>
-<li>重置后记得保存密码</li>
-<li>账户名为root </li>
-<li>这里设置的用户名及密码就是这个轻量应用服务器的用户名和密码<ul>
-<li>在后续使用<code>xshell</code>和<code>xftp</code>时需要使用</li>
-</ul>
-</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117220655172.png" alt="image-20211117220655172"></p>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117220713357.png" alt="image-20211117220713357"></p>
-<h3 id="将域名绑定到本服务器"><a href="#将域名绑定到本服务器" class="headerlink" title="将域名绑定到本服务器"></a>将域名绑定到本服务器</h3><ul>
-<li>点击域名解析即会跳转到域名页面</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117231854143.png" alt="image-20211117231854143"></p>
-<ul>
-<li>选择一个要绑定域名点进去</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117232010168.png" alt="image-20211117232010168"></p>
-<ul>
-<li>需要添加两条记录<ul>
-<li>www和@  主机记录就填这两个值</li>
-</ul>
-</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117232121608.png" alt="image-20211117232121608"></p>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117232220529.png" alt="image-20211117232220529"></p>
-<ul>
-<li>完成以上绑定后，在浏览器输入域名就会解析为服务器域名，并显示下面部署的前端项目</li>
-</ul>
-<h3 id="密钥与Xshell"><a href="#密钥与Xshell" class="headerlink" title="密钥与Xshell"></a>密钥与Xshell</h3><blockquote>
-<ul>
-<li>通过Xftp实现将本地文件传输到服务器的CentOS系统中</li>
-</ul>
-</blockquote>
-<h4 id="1-创建密钥"><a href="#1-创建密钥" class="headerlink" title="1 创建密钥"></a>1 创建密钥</h4><ul>
-<li>创建密钥后，会自动下载一个密钥文件，一定保存好这个文件，且记住下载保存的本地地址，后续在xftp中会用到</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117221613730.png" alt="image-20211117221613730"></p>
-<h4 id="2-安装Xshell并建立与服务器的链接"><a href="#2-安装Xshell并建立与服务器的链接" class="headerlink" title="2 安装Xshell并建立与服务器的链接"></a>2 安装Xshell并建立与服务器的链接</h4><ul>
-<li><p>下载Xftp下载地址：<a href="https://www.netsarang.com/zh/xftp/（有免费版需认证）" target="_blank" rel="noopener">https://www.netsarang.com/zh/xftp/（有免费版需认证）</a>  </p>
-<ul>
-<li>同时安装xsell和xftp  (下载的都是.exe文件，直接双击即可运行)</li>
-</ul>
-</li>
-<li><p>创建会话</p>
-<ul>
-<li>文件—&gt;新建</li>
-<li>端口号保持22不变</li>
-</ul>
-</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211120134700211.png" alt="image-20211120134700211"></p>
-<ul>
-<li>输入root，点击确定</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211120134725153.png" alt="image-20211120134725153"></p>
-<ul>
-<li>在Pubulic Key导入下载到本地的密钥（上面第一步创建并下载到本地的密钥），密码为空（不用填），确定即可连接成功</li>
-</ul>
-<ul>
-<li>服务器公网IP地址</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117222621472.png" alt="image-20211117222621472"></p>
-<ul>
-<li>Xshell与服务器建立连接后，即创建会话成功后，界面如下，此时Xshell当前会话的终端就是服务器的终端<ul>
-<li>此时是可以直接将文件（压缩包也可）拖到终端的，拖动到终端后就实现了将文件传输到服务器（此时文件传输的位置就是终端所在的文件路径下）</li>
-<li>但是不能实现文件夹的传输，若要传输文件夹，则需要下载安装Xftp，后文会讲到</li>
-</ul>
-</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211120141747995.png" alt="image-20211120141747995"></p>
-<h3 id="开放端口"><a href="#开放端口" class="headerlink" title="开放端口"></a>开放端口</h3><ul>
-<li>如果有端口需要默认访问，则需要在防火墙设置</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117223820587.png" alt="image-20211117223820587"></p>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117223910035.png" alt="image-20211117223910035"></p>
-<h3 id="在CentOS上安装Nginx"><a href="#在CentOS上安装Nginx" class="headerlink" title="在CentOS上安装Nginx"></a>在CentOS上安装Nginx</h3><h4 id="1-打开服务器远程终端"><a href="#1-打开服务器远程终端" class="headerlink" title="1 打开服务器远程终端"></a>1 打开服务器远程终端</h4><ul>
-<li>点击登录即可进入终端</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117224141593.png" alt="image-20211117224141593"></p>
-<h4 id="2-切换为root用户"><a href="#2-切换为root用户" class="headerlink" title="2 切换为root用户"></a>2 切换为root用户</h4><ul>
-<li>输入的密码为服务器密码</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">su</span><br></pre></td></tr></table></figure>
-
-
-
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117224324926.png" alt="image-20211117224324926"></p>
-<h4 id="3-安装依赖"><a href="#3-安装依赖" class="headerlink" title="3 安装依赖"></a>3 安装依赖</h4><blockquote>
-<p>在任意目录下执行</p>
-</blockquote>
-<ul>
-<li>gcc编译是否安装</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">检查安装：yum list installed | grep gcc</span><br><span class="line">执行安装：yum install gcc -y</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li>openssl库编译是否安装</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">检查安装：yum list installed | grep openssl</span><br><span class="line">执行安装：yum install openssl openssl-devel -y</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li>pcre库编译是否安装</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">检查安装：yum list installed | grep pcre</span><br><span class="line">执行安装：yum install pcre pcre-devel -y</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li>zlib库编译是否安装</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">检查安装：yum list installed | grep zlib</span><br><span class="line">执行安装：yum install zlib zlib-devel -y</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li>一次性安装</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">一次性安装: yum install gcc openssl openssl-devel pcre pcre-devel zlib zlib-devel -y</span><br></pre></td></tr></table></figure>
-
-<p>( -y 代表自动安装 ， 自动选择 Y)</p>
-<h4 id="4-下载nginx"><a href="#4-下载nginx" class="headerlink" title="4 下载nginx"></a>4 下载nginx</h4><ul>
-<li>最开始进入终端在/home/lighthouse目录下，需要回退两次到更目录下</li>
-<li>再切换到/usr/loacl目录下下载Nginx</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117225214421.png" alt="image-20211117225214421"></p>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">cd  &#x2F;usr&#x2F;local</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li>下载</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">wget http:&#x2F;&#x2F;nginx.org&#x2F;download&#x2F;nginx-1.18.0.tar.gz</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li>解压<ul>
-<li>解压后的文件名为：nginx-1.18.0， 该文件就在/usr/local下</li>
-</ul>
-</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">tar -zxvf nginx-1.18.0.tar.gz</span><br></pre></td></tr></table></figure>
-
-<h4 id="5-安装nginx"><a href="#5-安装nginx" class="headerlink" title="5 安装nginx"></a>5 安装nginx</h4><ul>
-<li>打开nginx解压后路径, 即切换到nginx-1.18.0目录下</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">cd nginx-1.18.0</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li>指定安装路径 (–prefix 是指定nginx安装路径)， 在终端执行如下2条命令完成安装<ul>
-<li>安装完成后会在/usr/local目录下生成nginx文件夹</li>
-</ul>
-</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">.&#x2F;configure --prefix&#x3D;&#x2F;usr&#x2F;local&#x2F;nginx</span><br><span class="line">make &amp;&amp; make install</span><br></pre></td></tr></table></figure>
-
-
-
-
-
-<h3 id="将打包的vue文件通过Xftp上传到nginx"><a href="#将打包的vue文件通过Xftp上传到nginx" class="headerlink" title="将打包的vue文件通过Xftp上传到nginx"></a>将打包的vue文件通过Xftp上传到nginx</h3><ul>
-<li>xshell建立连接后，点击下面的按钮，启动Xftp，进行文件传输</li>
-<li>点击后可能提示没有安装Xftp,没有安装，就先安装</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117230342618.png" alt="image-20211117230342618"></p>
-<ul>
-<li>打卡Xftp后也需要建立与服务器的连接，建立连接时需要输入用户名和密码，则输入服务器的用户名和密码</li>
-<li>下面的界面就是建立连接后的界面，左边是本地文件，右边是服务器文件</li>
-<li>将本地文件直接拖到服务器相应文件夹即可实现文件的上传</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117230605651.png" alt="image-20211117230605651"></p>
-<ul>
-<li>将vue打包的dist文件夹下的文件上传到服务器/usr/loacl/nginx/html文件夹下<ul>
-<li>/usr/loacl/nginx/html中原有的文件删除</li>
-</ul>
-</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117231128074.png" alt="image-20211117231128074"></p>
-<h3 id="启动nginx"><a href="#启动nginx" class="headerlink" title="启动nginx"></a>启动nginx</h3><ul>
-<li>切换到/usr/local/nginx/sbin文件夹下</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">.&#x2F;nginx</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li>或者切换到/usr/local/nginx文件夹下</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">.&#x2F;sbin&#x2F;nginx</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li>或者按配置文件启动</li>
-</ul>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">&#x2F;usr&#x2F;local&#x2F;nginx&#x2F;sbin&#x2F;nginx -c &#x2F;usr&#x2F;local&#x2F;conf&#x2F;nginx.conf</span><br></pre></td></tr></table></figure>
-
-<h3 id="检测nginx是否启动"><a href="#检测nginx是否启动" class="headerlink" title="检测nginx是否启动"></a>检测nginx是否启动</h3><blockquote>
-<p>切换到/usr/local/nginx/sbin文件夹下</p>
-</blockquote>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">ps -ef | grep nginx</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li>若启动成功终端如下</li>
-</ul>
-<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117231353942.png" alt="image-20211117231353942"></p>
-<h3 id="重新加载nginx"><a href="#重新加载nginx" class="headerlink" title="重新加载nginx"></a>重新加载nginx</h3><ul>
-<li>例如修改了nginx.conf后则需要重新加载才能更新修改的配置</li>
-</ul>
-<blockquote>
-<p>切换到/usr/local/nginx/sbin文件夹下</p>
-</blockquote>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">.&#x2F;nginx -s reload</span><br></pre></td></tr></table></figure>
-
-<h3 id="关闭nginx"><a href="#关闭nginx" class="headerlink" title="关闭nginx"></a>关闭nginx</h3><figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">.&#x2F;nginx -s stop</span><br></pre></td></tr></table></figure>
-
-
-
-]]></content>
-      <categories>
-        <category>前端</category>
-        <category>Vue</category>
-      </categories>
-      <tags>
-        <tag>CentOS</tag>
-        <tag>vue</tag>
-        <tag>nginx</tag>
-        <tag>腾讯云</tag>
-        <tag>轻量应用服务器</tag>
-        <tag>部署</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>wxapplet(0x03)-小程序无感知登录</title>
-    <url>/2020/11/15/%E5%89%8D%E7%AB%AF/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E6%97%A0%E6%84%9F%E7%9F%A5%E7%99%BB%E5%BD%95/</url>
-    <content><![CDATA[<h1 id="一、面向微信登录"><a href="#一、面向微信登录" class="headerlink" title="一、面向微信登录"></a>一、面向微信登录</h1><blockquote>
-<p>面向微信登录是指：小程序端获得用户授权后从微信获取用户信息，因为小程序是微信生态的，用户信息微信本身就有，只要用户授权即可从微信获取。</p>
-</blockquote>
-<ul>
-<li>获取用户公开信息 用open-data组件</li>
-<li>js中获取用户信息流程：button让用户授权—–&gt;js中再用wx.getUserInfo（）API获取用户信息</li>
-</ul>
-<h2 id="1-open-data"><a href="#1-open-data" class="headerlink" title="1 open-data"></a>1 open-data</h2><ul>
-<li><p>微信官方文档：<a href="https://developers.weixin.qq.com/miniprogram/dev/component/open-data.html" target="_blank" rel="noopener">组件-&gt;开放能力-&gt;open-data</a></p>
-</li>
-<li><p>只能直接展示在界面上  　　　因为是在WXML中获取的  JS中没有获取信息</p>
-</li>
-<li><p>只能展示用户自己的相关信息</p>
-</li>
-</ul>
-<h2 id="2-wx-getUserInfo"><a href="#2-wx-getUserInfo" class="headerlink" title="2 wx.getUserInfo()"></a>2 wx.getUserInfo()</h2><ul>
-<li><p>获取用户授权信息API： wx.getSetting()</p>
-</li>
-<li><p>获取用户信息API： wx.getUserInfo()</p>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">getSetting()与getUserInfo() 配合使用</span><br><span class="line">1 用getSetting() 获取用户是否授权的信息 </span><br><span class="line">2 若已经授权 则用getUserInfo()获取用户信息</span><br><span class="line">3 若未授权  则用下方的button 弹出获取用户的权限的弹出框</span><br></pre></td></tr></table></figure>
-
-
-</li>
-</ul>
-<ul>
-<li>使用前提: 必须是用户已经授权之后才可以调用这个接口  所以先用wx.getSetting获取用户授权情况 判断之后再使用wx.getUserInfo()</li>
-</ul>
-<h2 id="3-button"><a href="#3-button" class="headerlink" title="3 button"></a>3 button</h2><p>点击button 弹出获取用户权限的弹出框</p>
-<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">&lt;button class&#x3D;&quot;login&quot;</span><br><span class="line">        open-type&#x3D;&quot;getUserInfo&quot;          &#x2F;&#x2F;固定写法 获取开放能力  包括&quot;getUserInfo&quot;也是固定</span><br><span class="line">        bindgetuserinfo&#x3D;&quot;onGotUserInfo&quot;&gt; &#x2F;&#x2F;bindgetuserinfo事件 会调用授权弹框  </span><br><span class="line">        获取微信授权信息&lt;&#x2F;button&gt;</span><br><span class="line">        </span><br><span class="line">   &#x2F;&#x2F;点击button 弹出获取用户权限的弹出框  选择“拒绝”或“允许”  选择后返回event      </span><br><span class="line">  onGotUserInfo(event)&#123;</span><br><span class="line">      console.log(event)     &#x2F;&#x2F;授权与否  若授权等信息都在event中</span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure>
-
-<h2 id="4-login云函数获取openId"><a href="#4-login云函数获取openId" class="headerlink" title="4 login云函数获取openId"></a>4 login云函数获取openId</h2><ul>
-<li><p>Cloud.getWXContext() </p>
-</li>
-<li><p>通过小程序自带的login云函数获取openID </p>
-</li>
-<li><p>返回值只有openId  和appId</p>
-</li>
-</ul>
-<h1 id="二、面向服务端登录"><a href="#二、面向服务端登录" class="headerlink" title="二、面向服务端登录"></a>二、面向服务端登录</h1><blockquote>
-<ul>
-<li><p>面向服务端登录是指：后端为自定义的服务端，向后端发送请求获取token，并在每次请求中携带token作为身份验证。</p>
-</li>
-<li><p>该方式登录常见问题：token会过期，对于过期的处理引出了<strong>无感知登录</strong>的需求，即不影响用户的情况下在token过期后自动向服务端获取新的token</p>
-</li>
-</ul>
-</blockquote>
-<h2 id="2-1-登录流程"><a href="#2-1-登录流程" class="headerlink" title="2.1 登录流程"></a>2.1 登录流程</h2><blockquote>
-<p><a href="https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/login.html" target="_blank" rel="noopener">微信官方文档-开发能力-小程序登录</a></p>
-</blockquote>
-<ul>
-<li>该方式登录本质还是微信帮助进行了用户合法性的验证，只是验证合法后，将用户信息存储到了自建数据库中</li>
-</ul>
-<h2 id="2-2-无感知登录"><a href="#2-2-无感知登录" class="headerlink" title="2.2 无感知登录"></a>2.2 无感知登录</h2><p><img src="/2020/11/15/%E5%89%8D%E7%AB%AF/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E6%97%A0%E6%84%9F%E7%9F%A5%E7%99%BB%E5%BD%95/image-20201115003830001.png" alt></p>
-<h3 id="2-2-1-实现流程"><a href="#2-2-1-实现流程" class="headerlink" title="2.2.1 实现流程"></a>2.2.1 实现流程</h3><ul>
-<li>每次向服务端发送业务请求时，从本地缓存中取出token，发送给服务端<ul>
-<li>若token存在（本地缓存中存在）且没有过期，则请求正常执行，从服务端获取需要的资源</li>
-<li>若token不存在或过期，服务端会返回403错误码，则执行下面两步操作<ul>
-<li>1 重新获取新令牌：执行获取token的请求，从服务端获取新的token</li>
-<li>2 二次重发：再次发送业务请求（相当于第一次业务请求失败没有从服务端拿到数据，触发了重新获取token，再次发送业务请求获取需要的数据）</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-<h3 id="2-2-2-源码"><a href="#2-2-2-源码" class="headerlink" title="2.2.2 源码"></a>2.2.2 源码</h3><ul>
-<li>封装Token类，提供getTokenFromServer()函数获取新的token</li>
-</ul>
-<figure class="highlight js"><table><tr><td class="code"><pre><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">Token</span> </span>&#123;</span><br><span class="line">  getTokenFromServer() &#123;</span><br><span class="line">    <span class="keyword">return</span> <span class="keyword">new</span> <span class="built_in">Promise</span>(<span class="function">(<span class="params">resolve, reject</span>) =&gt;</span> &#123;</span><br><span class="line">      <span class="keyword">this</span>._getToken(resolve,reject)</span><br><span class="line">    &#125;)</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  _getToken(resolve,reject)&#123;</span><br><span class="line">    wx.login(&#123;<span class="comment">// 1 从微信获取登录凭证code</span></span><br><span class="line">      success: <span class="function">(<span class="params">res</span>) =&gt;</span> &#123;</span><br><span class="line">        <span class="keyword">if</span> (res.code) &#123;</span><br><span class="line">          <span class="comment">//发起网络请求</span></span><br><span class="line">          wx.request(&#123;</span><br><span class="line">            url: <span class="string">'http://localhost:3000/v1/token/'</span>, <span class="comment">// 2 向服务端发送请求获取新token</span></span><br><span class="line">            method: <span class="string">"POST"</span>,</span><br><span class="line">            data: &#123;</span><br><span class="line">              account: res.code,</span><br><span class="line">              type: <span class="number">100</span> <span class="comment">//小程序登录方式</span></span><br><span class="line">            &#125;,</span><br><span class="line">            success: <span class="function">(<span class="params">res</span>) =&gt;</span> &#123;</span><br><span class="line">              <span class="built_in">console</span>.log(res.data)</span><br><span class="line">              <span class="keyword">const</span> status = res.statusCode.toString()</span><br><span class="line">              <span class="comment">//状态码以2开头，表示请求成功</span></span><br><span class="line">              <span class="keyword">if</span> (status.startsWith(<span class="string">'2'</span>)) &#123;</span><br><span class="line">                wx.setStorageSync(<span class="string">'token'</span>, res.data.token)<span class="comment">// 3 将token存入本地缓存</span></span><br><span class="line">                resolve()</span><br><span class="line">              &#125;</span><br><span class="line">            &#125;,</span><br><span class="line">            fail: <span class="function">(<span class="params">err</span>)=&gt;</span> &#123;</span><br><span class="line">              reject()</span><br><span class="line">            &#125;</span><br><span class="line">          &#125;)</span><br><span class="line">        &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">          reject()</span><br><span class="line">          <span class="built_in">console</span>.log(<span class="string">'登录失败！'</span> + res.errMsg)</span><br><span class="line">        &#125;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;)</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> &#123; Token &#125;</span><br></pre></td></tr></table></figure>
-
-<ul>
-<li>在每次发送网络请求时，做token验证并执行重新获取token和二次重发的操作</li>
-</ul>
-<figure class="highlight js"><table><tr><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123;Base64&#125; <span class="keyword">from</span> <span class="string">'js-base64'</span></span><br><span class="line"><span class="keyword">import</span> &#123;config&#125; <span class="keyword">from</span> <span class="string">'../config.js'</span></span><br><span class="line"><span class="keyword">import</span> &#123;Token&#125; <span class="keyword">from</span> <span class="string">'./token.js'</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">HTTP</span></span>&#123;</span><br><span class="line">    request(&#123;url,data=&#123;&#125;,method=<span class="string">'GET'</span>&#125;)&#123;</span><br><span class="line">      <span class="keyword">return</span> <span class="keyword">new</span> <span class="built_in">Promise</span>(<span class="function">(<span class="params">resolve,reject</span>)=&gt;</span>&#123;</span><br><span class="line">        <span class="keyword">this</span>._request(url,resolve,reject,data,method)</span><br><span class="line">      &#125;)</span><br><span class="line">    &#125;</span><br><span class="line">    _request(url,resolve,reject,data=&#123;&#125;,method=<span class="string">'GET'</span>, noRefetch=<span class="literal">false</span>)&#123;</span><br><span class="line">        wx.request(&#123;</span><br><span class="line">            method,</span><br><span class="line">            data,</span><br><span class="line">            url:config.api_base_url + url,</span><br><span class="line">            header:&#123;</span><br><span class="line">                Authorization: <span class="keyword">this</span>._encode() <span class="comment">//将token传给服务端</span></span><br><span class="line">            &#125;,</span><br><span class="line">            success:<span class="function">(<span class="params">res</span>)=&gt;</span>&#123;</span><br><span class="line">                <span class="keyword">let</span> code = res.statusCode.toString()</span><br><span class="line">                <span class="keyword">if</span> (code.startsWith(<span class="string">'2'</span>))&#123;</span><br><span class="line">                    <span class="comment">//返回token验证成功</span></span><br><span class="line">                  resolve(res)</span><br><span class="line">                &#125;</span><br><span class="line">                <span class="keyword">else</span>&#123;</span><br><span class="line">                    <span class="keyword">if</span>(code == <span class="string">'403'</span>)&#123;</span><br><span class="line">                        <span class="comment">//token过期</span></span><br><span class="line">                        <span class="keyword">if</span>(!noRefetch)&#123;</span><br><span class="line">                            <span class="comment">//重新获取token</span></span><br><span class="line">                            <span class="keyword">this</span>._refetch(</span><br><span class="line">                                url,</span><br><span class="line">                                resolve,</span><br><span class="line">                                reject,</span><br><span class="line">                                data,</span><br><span class="line">                                method</span><br><span class="line">                            )</span><br><span class="line">                        &#125;</span><br><span class="line">                    &#125;<span class="keyword">else</span>&#123;</span><br><span class="line">                        <span class="comment">//返回token验证失败</span></span><br><span class="line">                        reject()</span><br><span class="line">                    &#125;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;,</span><br><span class="line">            fail:<span class="function">(<span class="params">err</span>)=&gt;</span>&#123;</span><br><span class="line">                reject()</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;)</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">//刷新token，并二次重发</span></span><br><span class="line">    _refetch(...param)&#123;</span><br><span class="line">        <span class="keyword">let</span> token = <span class="keyword">new</span> Token()</span><br><span class="line">        <span class="comment">//刷新token</span></span><br><span class="line">        token.getTokenFromServer().then(<span class="function">(<span class="params">token</span>) =&gt;</span> &#123;</span><br><span class="line">            <span class="comment">//二次重发</span></span><br><span class="line">            <span class="keyword">this</span>._request(...param, <span class="literal">true</span>)</span><br><span class="line">        &#125;)</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">//给token进行base64加密</span></span><br><span class="line">     _encode() &#123;</span><br><span class="line">        <span class="keyword">const</span> token = wx.getStorageSync(<span class="string">'token'</span>)</span><br><span class="line">        <span class="keyword">const</span> base64 = Base64.encode(token + <span class="string">":"</span>)</span><br><span class="line">        <span class="keyword">return</span> <span class="string">'Basic '</span> + base64</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> &#123;HTTP&#125;</span><br></pre></td></tr></table></figure>
-
-
-
-
-
-
-
-
-
-<h1 id="三、强登录下的无感知登录解决方案"><a href="#三、强登录下的无感知登录解决方案" class="headerlink" title="三、强登录下的无感知登录解决方案"></a>三、强登录下的无感知登录解决方案</h1><blockquote>
-<p>强登录即需要用户输入账户和密码才可登录，不同于微信小程序登录在不需要用户授权的情况下只需要调用微信API:wx.login()即可获取权限。强登陆情况下，当token过期后就需要用户输入账号和密码才能再次获取新的token,这会严重影响用户体验，所以需要无感知登录来实时刷新token</p>
-</blockquote>
-<h2 id="方案1：-保存用户账户和密码"><a href="#方案1：-保存用户账户和密码" class="headerlink" title="方案1： 保存用户账户和密码"></a>方案1： 保存用户账户和密码</h2><blockquote>
-<p>该方式简单但是不推荐</p>
-</blockquote>
-<ul>
-<li>在用户第一次登录时保存用户的账户和密码</li>
-<li>当token过期时，直接从缓存拿到用户的账户和密码发送请求获取新的token,这样就避免了用户输入</li>
-</ul>
-<h2 id="方案2：-双令牌"><a href="#方案2：-双令牌" class="headerlink" title="方案2： 双令牌"></a>方案2： 双令牌</h2><ul>
-<li><p>1 用户登录时从服务端获取两个token</p>
-<ul>
-<li>access_token: 即普通的token，用于验证用户合法性，假设设置过期时间为2小时</li>
-<li>refresh_token: 用于验证是否可刷新获取新的access_token, 假设设置过期时间为30天</li>
-</ul>
-</li>
-<li><p>2 当access_token过期时（超过两小时）</p>
-<ul>
-<li>发送请求验证refresh_token是否过期（是否是30天内），若没有过期，则返回新的access_token, <strong>同时返回更新过期时间的refresh_token</strong>(保持每次获取新的access_token后refresh_token过期时间仍为30天),然后重新发送业务请求</li>
-</ul>
-</li>
-<li><p>发送请求验证refresh_token是否过期（是否是30天内），若过期，则需要用户输入账户和密码才可以登录，登录时获取新的access_token和refresh_token</p>
-</li>
-</ul>
-]]></content>
-      <categories>
-        <category>前端</category>
-        <category>微信小程序</category>
-      </categories>
-      <tags>
-        <tag>wxapplet</tag>
       </tags>
   </entry>
   <entry>
@@ -4757,6 +4330,433 @@
       <tags>
         <tag>CentOS</tag>
         <tag>nginx</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>vue项目部署到腾讯云轻量应用服务器</title>
+    <url>/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/</url>
+    <content><![CDATA[<h1 id="vue项目部署到腾讯云轻量应用服务器"><a href="#vue项目部署到腾讯云轻量应用服务器" class="headerlink" title="vue项目部署到腾讯云轻量应用服务器"></a>vue项目部署到腾讯云轻量应用服务器</h1><h3 id="登录腾讯云并找到相应位置"><a href="#登录腾讯云并找到相应位置" class="headerlink" title="登录腾讯云并找到相应位置"></a>登录腾讯云并找到相应位置</h3><ul>
+<li>控制台</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117215931750.png" alt="image-20211117215931750"></p>
+<ul>
+<li>云产品</li>
+<li>轻量应用服务器</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117220002880.png" alt="image-20211117220002880"></p>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117220125535.png" alt="image-20211117220125535"></p>
+<h3 id="安装需要的系统（CentOS-7-6）"><a href="#安装需要的系统（CentOS-7-6）" class="headerlink" title="安装需要的系统（CentOS 7.6）"></a>安装需要的系统（CentOS 7.6）</h3><ul>
+<li>可以根据需要重置为需要的系统，没有限制</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117220247164.png" alt="image-20211117220247164"></p>
+<ul>
+<li>选择系统镜像</li>
+<li>安装<strong>CentOS 7.6</strong></li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117220452474.png" alt="image-20211117220452474"></p>
+<h3 id="重置服务器密码"><a href="#重置服务器密码" class="headerlink" title="重置服务器密码"></a>重置服务器密码</h3><ul>
+<li>重置后记得保存密码</li>
+<li>账户名为root </li>
+<li>这里设置的用户名及密码就是这个轻量应用服务器的用户名和密码<ul>
+<li>在后续使用<code>xshell</code>和<code>xftp</code>时需要使用</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117220655172.png" alt="image-20211117220655172"></p>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117220713357.png" alt="image-20211117220713357"></p>
+<h3 id="将域名绑定到本服务器"><a href="#将域名绑定到本服务器" class="headerlink" title="将域名绑定到本服务器"></a>将域名绑定到本服务器</h3><ul>
+<li>点击域名解析即会跳转到域名页面</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117231854143.png" alt="image-20211117231854143"></p>
+<ul>
+<li>选择一个要绑定域名点进去</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117232010168.png" alt="image-20211117232010168"></p>
+<ul>
+<li>需要添加两条记录<ul>
+<li>www和@  主机记录就填这两个值</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117232121608.png" alt="image-20211117232121608"></p>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117232220529.png" alt="image-20211117232220529"></p>
+<ul>
+<li>完成以上绑定后，在浏览器输入域名就会解析为服务器域名，并显示下面部署的前端项目</li>
+</ul>
+<h3 id="密钥与Xshell"><a href="#密钥与Xshell" class="headerlink" title="密钥与Xshell"></a>密钥与Xshell</h3><blockquote>
+<ul>
+<li>通过Xftp实现将本地文件传输到服务器的CentOS系统中</li>
+</ul>
+</blockquote>
+<h4 id="1-创建密钥"><a href="#1-创建密钥" class="headerlink" title="1 创建密钥"></a>1 创建密钥</h4><ul>
+<li>创建密钥后，会自动下载一个密钥文件，一定保存好这个文件，且记住下载保存的本地地址，后续在xftp中会用到</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117221613730.png" alt="image-20211117221613730"></p>
+<h4 id="2-安装Xshell并建立与服务器的链接"><a href="#2-安装Xshell并建立与服务器的链接" class="headerlink" title="2 安装Xshell并建立与服务器的链接"></a>2 安装Xshell并建立与服务器的链接</h4><ul>
+<li><p>下载Xftp下载地址：<a href="https://www.netsarang.com/zh/xftp/（有免费版需认证）" target="_blank" rel="noopener">https://www.netsarang.com/zh/xftp/（有免费版需认证）</a>  </p>
+<ul>
+<li>同时安装xsell和xftp  (下载的都是.exe文件，直接双击即可运行)</li>
+</ul>
+</li>
+<li><p>创建会话</p>
+<ul>
+<li>文件—&gt;新建</li>
+<li>端口号保持22不变</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211120134700211.png" alt="image-20211120134700211"></p>
+<ul>
+<li>输入root，点击确定</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211120134725153.png" alt="image-20211120134725153"></p>
+<ul>
+<li>在Pubulic Key导入下载到本地的密钥（上面第一步创建并下载到本地的密钥），密码为空（不用填），确定即可连接成功</li>
+</ul>
+<ul>
+<li>服务器公网IP地址</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117222621472.png" alt="image-20211117222621472"></p>
+<ul>
+<li>Xshell与服务器建立连接后，即创建会话成功后，界面如下，此时Xshell当前会话的终端就是服务器的终端<ul>
+<li>此时是可以直接将文件（压缩包也可）拖到终端的，拖动到终端后就实现了将文件传输到服务器（此时文件传输的位置就是终端所在的文件路径下）</li>
+<li>但是不能实现文件夹的传输，若要传输文件夹，则需要下载安装Xftp，后文会讲到</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211120141747995.png" alt="image-20211120141747995"></p>
+<h3 id="开放端口"><a href="#开放端口" class="headerlink" title="开放端口"></a>开放端口</h3><ul>
+<li>如果有端口需要默认访问，则需要在防火墙设置</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117223820587.png" alt="image-20211117223820587"></p>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117223910035.png" alt="image-20211117223910035"></p>
+<h3 id="在CentOS上安装Nginx"><a href="#在CentOS上安装Nginx" class="headerlink" title="在CentOS上安装Nginx"></a>在CentOS上安装Nginx</h3><h4 id="1-打开服务器远程终端"><a href="#1-打开服务器远程终端" class="headerlink" title="1 打开服务器远程终端"></a>1 打开服务器远程终端</h4><ul>
+<li>点击登录即可进入终端</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117224141593.png" alt="image-20211117224141593"></p>
+<h4 id="2-切换为root用户"><a href="#2-切换为root用户" class="headerlink" title="2 切换为root用户"></a>2 切换为root用户</h4><ul>
+<li>输入的密码为服务器密码</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">su</span><br></pre></td></tr></table></figure>
+
+
+
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117224324926.png" alt="image-20211117224324926"></p>
+<h4 id="3-安装依赖"><a href="#3-安装依赖" class="headerlink" title="3 安装依赖"></a>3 安装依赖</h4><blockquote>
+<p>在任意目录下执行</p>
+</blockquote>
+<ul>
+<li>gcc编译是否安装</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">检查安装：yum list installed | grep gcc</span><br><span class="line">执行安装：yum install gcc -y</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>openssl库编译是否安装</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">检查安装：yum list installed | grep openssl</span><br><span class="line">执行安装：yum install openssl openssl-devel -y</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>pcre库编译是否安装</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">检查安装：yum list installed | grep pcre</span><br><span class="line">执行安装：yum install pcre pcre-devel -y</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>zlib库编译是否安装</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">检查安装：yum list installed | grep zlib</span><br><span class="line">执行安装：yum install zlib zlib-devel -y</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>一次性安装</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">一次性安装: yum install gcc openssl openssl-devel pcre pcre-devel zlib zlib-devel -y</span><br></pre></td></tr></table></figure>
+
+<p>( -y 代表自动安装 ， 自动选择 Y)</p>
+<h4 id="4-下载nginx"><a href="#4-下载nginx" class="headerlink" title="4 下载nginx"></a>4 下载nginx</h4><ul>
+<li>最开始进入终端在/home/lighthouse目录下，需要回退两次到更目录下</li>
+<li>再切换到/usr/loacl目录下下载Nginx</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117225214421.png" alt="image-20211117225214421"></p>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">cd  &#x2F;usr&#x2F;local</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>下载</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">wget http:&#x2F;&#x2F;nginx.org&#x2F;download&#x2F;nginx-1.18.0.tar.gz</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>解压<ul>
+<li>解压后的文件名为：nginx-1.18.0， 该文件就在/usr/local下</li>
+</ul>
+</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">tar -zxvf nginx-1.18.0.tar.gz</span><br></pre></td></tr></table></figure>
+
+<h4 id="5-安装nginx"><a href="#5-安装nginx" class="headerlink" title="5 安装nginx"></a>5 安装nginx</h4><ul>
+<li>打开nginx解压后路径, 即切换到nginx-1.18.0目录下</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">cd nginx-1.18.0</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>指定安装路径 (–prefix 是指定nginx安装路径)， 在终端执行如下2条命令完成安装<ul>
+<li>安装完成后会在/usr/local目录下生成nginx文件夹</li>
+</ul>
+</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">.&#x2F;configure --prefix&#x3D;&#x2F;usr&#x2F;local&#x2F;nginx</span><br><span class="line">make &amp;&amp; make install</span><br></pre></td></tr></table></figure>
+
+
+
+
+
+<h3 id="将打包的vue文件通过Xftp上传到nginx"><a href="#将打包的vue文件通过Xftp上传到nginx" class="headerlink" title="将打包的vue文件通过Xftp上传到nginx"></a>将打包的vue文件通过Xftp上传到nginx</h3><ul>
+<li>xshell建立连接后，点击下面的按钮，启动Xftp，进行文件传输</li>
+<li>点击后可能提示没有安装Xftp,没有安装，就先安装</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117230342618.png" alt="image-20211117230342618"></p>
+<ul>
+<li>打卡Xftp后也需要建立与服务器的连接，建立连接时需要输入用户名和密码，则输入服务器的用户名和密码</li>
+<li>下面的界面就是建立连接后的界面，左边是本地文件，右边是服务器文件</li>
+<li>将本地文件直接拖到服务器相应文件夹即可实现文件的上传</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117230605651.png" alt="image-20211117230605651"></p>
+<ul>
+<li>将vue打包的dist文件夹下的文件上传到服务器/usr/loacl/nginx/html文件夹下<ul>
+<li>/usr/loacl/nginx/html中原有的文件删除</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117231128074.png" alt="image-20211117231128074"></p>
+<h3 id="启动nginx"><a href="#启动nginx" class="headerlink" title="启动nginx"></a>启动nginx</h3><ul>
+<li>切换到/usr/local/nginx/sbin文件夹下</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">.&#x2F;nginx</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>或者切换到/usr/local/nginx文件夹下</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">.&#x2F;sbin&#x2F;nginx</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>或者按配置文件启动</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">&#x2F;usr&#x2F;local&#x2F;nginx&#x2F;sbin&#x2F;nginx -c &#x2F;usr&#x2F;local&#x2F;conf&#x2F;nginx.conf</span><br></pre></td></tr></table></figure>
+
+<h3 id="检测nginx是否启动"><a href="#检测nginx是否启动" class="headerlink" title="检测nginx是否启动"></a>检测nginx是否启动</h3><blockquote>
+<p>切换到/usr/local/nginx/sbin文件夹下</p>
+</blockquote>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">ps -ef | grep nginx</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>若启动成功终端如下</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/vue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117231353942.png" alt="image-20211117231353942"></p>
+<h3 id="重新加载nginx"><a href="#重新加载nginx" class="headerlink" title="重新加载nginx"></a>重新加载nginx</h3><ul>
+<li>例如修改了nginx.conf后则需要重新加载才能更新修改的配置</li>
+</ul>
+<blockquote>
+<p>切换到/usr/local/nginx/sbin文件夹下</p>
+</blockquote>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">.&#x2F;nginx -s reload</span><br></pre></td></tr></table></figure>
+
+<h3 id="关闭nginx"><a href="#关闭nginx" class="headerlink" title="关闭nginx"></a>关闭nginx</h3><figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">.&#x2F;nginx -s stop</span><br></pre></td></tr></table></figure>
+
+
+
+]]></content>
+      <categories>
+        <category>前端</category>
+        <category>Vue</category>
+      </categories>
+      <tags>
+        <tag>CentOS</tag>
+        <tag>vue</tag>
+        <tag>nginx</tag>
+        <tag>腾讯云</tag>
+        <tag>轻量应用服务器</tag>
+        <tag>部署</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>将多个vue项目部署到一个腾讯云轻量应用服务器</title>
+    <url>/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/%E5%B0%86%E5%A4%9A%E4%B8%AAvue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E4%B8%80%E4%B8%AA%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/</url>
+    <content><![CDATA[<h2 id="0、前言-amp-问题描述"><a href="#0、前言-amp-问题描述" class="headerlink" title="0、前言&amp;问题描述"></a>0、前言&amp;问题描述</h2><blockquote>
+<p><strong>前言</strong></p>
+<p>关于腾讯云轻量服务器的使用，在CentOS上安装及使用nginx,  域名与服务器的绑定， 通过nginx部署项目、通过Xftp进行文件传输等问题可以参考我的上一篇文章：<a href>vue项目部署到腾讯云轻量应用服务器</a></p>
+<p>参考：<a href="https://juejin.cn/post/6844904183879958541" target="_blank" rel="noopener">使用nginx部署多个前端项目</a></p>
+</blockquote>
+<blockquote>
+<p><strong>问题描述</strong></p>
+<p>有一台腾讯云轻量应用服务器，有两个域名: a.com和b.com</p>
+<p>目标：通过nginx配置，使访问a.com时显示vue项目1， 访问b.com时显示vue项目2</p>
+</blockquote>
+<h2 id="1-将两个域名都解析到服务器的公网IP"><a href="#1-将两个域名都解析到服务器的公网IP" class="headerlink" title="1 将两个域名都解析到服务器的公网IP"></a>1 将两个域名都解析到服务器的公网IP</h2><blockquote>
+<p>两个域名都解析到这一个腾讯云轻量应用服务器的公网IP</p>
+<p>a.com和b.com的绑定操作都如下</p>
+</blockquote>
+<ul>
+<li>点击域名解析即会跳转到域名页面</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/%E5%B0%86%E5%A4%9A%E4%B8%AAvue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E4%B8%80%E4%B8%AA%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117231854143.png" alt="image-20211117231854143"></p>
+<ul>
+<li>选择一个要绑定域名点进去</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/%E5%B0%86%E5%A4%9A%E4%B8%AAvue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E4%B8%80%E4%B8%AA%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117232010168.png" alt="image-20211117232010168"></p>
+<ul>
+<li>需要添加两条记录<ul>
+<li>www和@  主机记录就填这两个值</li>
+</ul>
+</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/%E5%B0%86%E5%A4%9A%E4%B8%AAvue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E4%B8%80%E4%B8%AA%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117232121608.png" alt="image-20211117232121608"></p>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/%E5%B0%86%E5%A4%9A%E4%B8%AAvue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E4%B8%80%E4%B8%AA%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211117232220529.png" alt="image-20211117232220529"></p>
+<ul>
+<li>完成以上绑定后，在浏览器输入域名就会解析为服务器域名，并显示下面部署的前端项目</li>
+</ul>
+<h2 id="2-将多个dist文件传输到服务器上"><a href="#2-将多个dist文件传输到服务器上" class="headerlink" title="2 将多个dist文件传输到服务器上"></a>2 将多个dist文件传输到服务器上</h2><ul>
+<li>在<code>/usr/local/nginx/html</code>下新建两文件夹data1和data2(文件名自定义，可区分即可)</li>
+<li>在data1中放vue项目1的dist文件夹下的文件（dist是vue打包的项目文件）</li>
+<li>在data2中放vue项目2的dist文件夹下的文件</li>
+<li>以上的文件传输操作通过<strong>Xftp</strong>实现，Xftp的传输如下图</li>
+</ul>
+<p><img src="/2020/06/10/%E5%89%8D%E7%AB%AF/Vue/%E5%B0%86%E5%A4%9A%E4%B8%AAvue%E9%A1%B9%E7%9B%AE%E9%83%A8%E7%BD%B2%E5%88%B0%E4%B8%80%E4%B8%AA%E8%85%BE%E8%AE%AF%E4%BA%91%E8%BD%BB%E9%87%8F%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8/image-20211120210421466.png" alt="image-20211120210421466"></p>
+<h2 id="3-修改nginx-conf配置文件"><a href="#3-修改nginx-conf配置文件" class="headerlink" title="3 修改nginx.conf配置文件"></a>3 修改nginx.conf配置文件</h2><ul>
+<li>通过配置不同的域名，实现不同项目的跳转</li>
+<li>当访问a.com时，解析的就是html/data1，跳转到的就是vue项目1</li>
+<li>当访问b.com时，解析的就是html/data2，跳转到的就是vue项目2</li>
+</ul>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">server &#123;</span><br><span class="line">     listen       80;</span><br><span class="line">     server_name  a.com;</span><br><span class="line"></span><br><span class="line">     location &#x2F; &#123;</span><br><span class="line">         root   html&#x2F;data1;</span><br><span class="line">         index  index.html index.htm;</span><br><span class="line">     &#125;</span><br><span class="line"> &#125;</span><br><span class="line"> </span><br><span class="line"> server &#123;</span><br><span class="line">     listen       80;</span><br><span class="line">     server_name  b.com;</span><br><span class="line"></span><br><span class="line">     location &#x2F; &#123;</span><br><span class="line">         root   html&#x2F;data2;</span><br><span class="line">         index  index.html index.htm;</span><br><span class="line">     &#125;</span><br><span class="line"> &#125;</span><br></pre></td></tr></table></figure>
+
+]]></content>
+      <categories>
+        <category>前端</category>
+        <category>Vue</category>
+      </categories>
+      <tags>
+        <tag>CentOS</tag>
+        <tag>vue</tag>
+        <tag>nginx</tag>
+        <tag>腾讯云</tag>
+        <tag>轻量应用服务器</tag>
+        <tag>部署</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>wxapplet(0x03)-小程序无感知登录</title>
+    <url>/2020/11/15/%E5%89%8D%E7%AB%AF/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E6%97%A0%E6%84%9F%E7%9F%A5%E7%99%BB%E5%BD%95/</url>
+    <content><![CDATA[<h1 id="一、面向微信登录"><a href="#一、面向微信登录" class="headerlink" title="一、面向微信登录"></a>一、面向微信登录</h1><blockquote>
+<p>面向微信登录是指：小程序端获得用户授权后从微信获取用户信息，因为小程序是微信生态的，用户信息微信本身就有，只要用户授权即可从微信获取。</p>
+</blockquote>
+<ul>
+<li>获取用户公开信息 用open-data组件</li>
+<li>js中获取用户信息流程：button让用户授权—–&gt;js中再用wx.getUserInfo（）API获取用户信息</li>
+</ul>
+<h2 id="1-open-data"><a href="#1-open-data" class="headerlink" title="1 open-data"></a>1 open-data</h2><ul>
+<li><p>微信官方文档：<a href="https://developers.weixin.qq.com/miniprogram/dev/component/open-data.html" target="_blank" rel="noopener">组件-&gt;开放能力-&gt;open-data</a></p>
+</li>
+<li><p>只能直接展示在界面上  　　　因为是在WXML中获取的  JS中没有获取信息</p>
+</li>
+<li><p>只能展示用户自己的相关信息</p>
+</li>
+</ul>
+<h2 id="2-wx-getUserInfo"><a href="#2-wx-getUserInfo" class="headerlink" title="2 wx.getUserInfo()"></a>2 wx.getUserInfo()</h2><ul>
+<li><p>获取用户授权信息API： wx.getSetting()</p>
+</li>
+<li><p>获取用户信息API： wx.getUserInfo()</p>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">getSetting()与getUserInfo() 配合使用</span><br><span class="line">1 用getSetting() 获取用户是否授权的信息 </span><br><span class="line">2 若已经授权 则用getUserInfo()获取用户信息</span><br><span class="line">3 若未授权  则用下方的button 弹出获取用户的权限的弹出框</span><br></pre></td></tr></table></figure>
+
+
+</li>
+</ul>
+<ul>
+<li>使用前提: 必须是用户已经授权之后才可以调用这个接口  所以先用wx.getSetting获取用户授权情况 判断之后再使用wx.getUserInfo()</li>
+</ul>
+<h2 id="3-button"><a href="#3-button" class="headerlink" title="3 button"></a>3 button</h2><p>点击button 弹出获取用户权限的弹出框</p>
+<figure class="highlight plain"><table><tr><td class="code"><pre><span class="line">&lt;button class&#x3D;&quot;login&quot;</span><br><span class="line">        open-type&#x3D;&quot;getUserInfo&quot;          &#x2F;&#x2F;固定写法 获取开放能力  包括&quot;getUserInfo&quot;也是固定</span><br><span class="line">        bindgetuserinfo&#x3D;&quot;onGotUserInfo&quot;&gt; &#x2F;&#x2F;bindgetuserinfo事件 会调用授权弹框  </span><br><span class="line">        获取微信授权信息&lt;&#x2F;button&gt;</span><br><span class="line">        </span><br><span class="line">   &#x2F;&#x2F;点击button 弹出获取用户权限的弹出框  选择“拒绝”或“允许”  选择后返回event      </span><br><span class="line">  onGotUserInfo(event)&#123;</span><br><span class="line">      console.log(event)     &#x2F;&#x2F;授权与否  若授权等信息都在event中</span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="4-login云函数获取openId"><a href="#4-login云函数获取openId" class="headerlink" title="4 login云函数获取openId"></a>4 login云函数获取openId</h2><ul>
+<li><p>Cloud.getWXContext() </p>
+</li>
+<li><p>通过小程序自带的login云函数获取openID </p>
+</li>
+<li><p>返回值只有openId  和appId</p>
+</li>
+</ul>
+<h1 id="二、面向服务端登录"><a href="#二、面向服务端登录" class="headerlink" title="二、面向服务端登录"></a>二、面向服务端登录</h1><blockquote>
+<ul>
+<li><p>面向服务端登录是指：后端为自定义的服务端，向后端发送请求获取token，并在每次请求中携带token作为身份验证。</p>
+</li>
+<li><p>该方式登录常见问题：token会过期，对于过期的处理引出了<strong>无感知登录</strong>的需求，即不影响用户的情况下在token过期后自动向服务端获取新的token</p>
+</li>
+</ul>
+</blockquote>
+<h2 id="2-1-登录流程"><a href="#2-1-登录流程" class="headerlink" title="2.1 登录流程"></a>2.1 登录流程</h2><blockquote>
+<p><a href="https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/login.html" target="_blank" rel="noopener">微信官方文档-开发能力-小程序登录</a></p>
+</blockquote>
+<ul>
+<li>该方式登录本质还是微信帮助进行了用户合法性的验证，只是验证合法后，将用户信息存储到了自建数据库中</li>
+</ul>
+<h2 id="2-2-无感知登录"><a href="#2-2-无感知登录" class="headerlink" title="2.2 无感知登录"></a>2.2 无感知登录</h2><p><img src="/2020/11/15/%E5%89%8D%E7%AB%AF/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E6%97%A0%E6%84%9F%E7%9F%A5%E7%99%BB%E5%BD%95/image-20201115003830001.png" alt></p>
+<h3 id="2-2-1-实现流程"><a href="#2-2-1-实现流程" class="headerlink" title="2.2.1 实现流程"></a>2.2.1 实现流程</h3><ul>
+<li>每次向服务端发送业务请求时，从本地缓存中取出token，发送给服务端<ul>
+<li>若token存在（本地缓存中存在）且没有过期，则请求正常执行，从服务端获取需要的资源</li>
+<li>若token不存在或过期，服务端会返回403错误码，则执行下面两步操作<ul>
+<li>1 重新获取新令牌：执行获取token的请求，从服务端获取新的token</li>
+<li>2 二次重发：再次发送业务请求（相当于第一次业务请求失败没有从服务端拿到数据，触发了重新获取token，再次发送业务请求获取需要的数据）</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="2-2-2-源码"><a href="#2-2-2-源码" class="headerlink" title="2.2.2 源码"></a>2.2.2 源码</h3><ul>
+<li>封装Token类，提供getTokenFromServer()函数获取新的token</li>
+</ul>
+<figure class="highlight js"><table><tr><td class="code"><pre><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">Token</span> </span>&#123;</span><br><span class="line">  getTokenFromServer() &#123;</span><br><span class="line">    <span class="keyword">return</span> <span class="keyword">new</span> <span class="built_in">Promise</span>(<span class="function">(<span class="params">resolve, reject</span>) =&gt;</span> &#123;</span><br><span class="line">      <span class="keyword">this</span>._getToken(resolve,reject)</span><br><span class="line">    &#125;)</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  _getToken(resolve,reject)&#123;</span><br><span class="line">    wx.login(&#123;<span class="comment">// 1 从微信获取登录凭证code</span></span><br><span class="line">      success: <span class="function">(<span class="params">res</span>) =&gt;</span> &#123;</span><br><span class="line">        <span class="keyword">if</span> (res.code) &#123;</span><br><span class="line">          <span class="comment">//发起网络请求</span></span><br><span class="line">          wx.request(&#123;</span><br><span class="line">            url: <span class="string">'http://localhost:3000/v1/token/'</span>, <span class="comment">// 2 向服务端发送请求获取新token</span></span><br><span class="line">            method: <span class="string">"POST"</span>,</span><br><span class="line">            data: &#123;</span><br><span class="line">              account: res.code,</span><br><span class="line">              type: <span class="number">100</span> <span class="comment">//小程序登录方式</span></span><br><span class="line">            &#125;,</span><br><span class="line">            success: <span class="function">(<span class="params">res</span>) =&gt;</span> &#123;</span><br><span class="line">              <span class="built_in">console</span>.log(res.data)</span><br><span class="line">              <span class="keyword">const</span> status = res.statusCode.toString()</span><br><span class="line">              <span class="comment">//状态码以2开头，表示请求成功</span></span><br><span class="line">              <span class="keyword">if</span> (status.startsWith(<span class="string">'2'</span>)) &#123;</span><br><span class="line">                wx.setStorageSync(<span class="string">'token'</span>, res.data.token)<span class="comment">// 3 将token存入本地缓存</span></span><br><span class="line">                resolve()</span><br><span class="line">              &#125;</span><br><span class="line">            &#125;,</span><br><span class="line">            fail: <span class="function">(<span class="params">err</span>)=&gt;</span> &#123;</span><br><span class="line">              reject()</span><br><span class="line">            &#125;</span><br><span class="line">          &#125;)</span><br><span class="line">        &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">          reject()</span><br><span class="line">          <span class="built_in">console</span>.log(<span class="string">'登录失败！'</span> + res.errMsg)</span><br><span class="line">        &#125;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;)</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> &#123; Token &#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>在每次发送网络请求时，做token验证并执行重新获取token和二次重发的操作</li>
+</ul>
+<figure class="highlight js"><table><tr><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123;Base64&#125; <span class="keyword">from</span> <span class="string">'js-base64'</span></span><br><span class="line"><span class="keyword">import</span> &#123;config&#125; <span class="keyword">from</span> <span class="string">'../config.js'</span></span><br><span class="line"><span class="keyword">import</span> &#123;Token&#125; <span class="keyword">from</span> <span class="string">'./token.js'</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">HTTP</span></span>&#123;</span><br><span class="line">    request(&#123;url,data=&#123;&#125;,method=<span class="string">'GET'</span>&#125;)&#123;</span><br><span class="line">      <span class="keyword">return</span> <span class="keyword">new</span> <span class="built_in">Promise</span>(<span class="function">(<span class="params">resolve,reject</span>)=&gt;</span>&#123;</span><br><span class="line">        <span class="keyword">this</span>._request(url,resolve,reject,data,method)</span><br><span class="line">      &#125;)</span><br><span class="line">    &#125;</span><br><span class="line">    _request(url,resolve,reject,data=&#123;&#125;,method=<span class="string">'GET'</span>, noRefetch=<span class="literal">false</span>)&#123;</span><br><span class="line">        wx.request(&#123;</span><br><span class="line">            method,</span><br><span class="line">            data,</span><br><span class="line">            url:config.api_base_url + url,</span><br><span class="line">            header:&#123;</span><br><span class="line">                Authorization: <span class="keyword">this</span>._encode() <span class="comment">//将token传给服务端</span></span><br><span class="line">            &#125;,</span><br><span class="line">            success:<span class="function">(<span class="params">res</span>)=&gt;</span>&#123;</span><br><span class="line">                <span class="keyword">let</span> code = res.statusCode.toString()</span><br><span class="line">                <span class="keyword">if</span> (code.startsWith(<span class="string">'2'</span>))&#123;</span><br><span class="line">                    <span class="comment">//返回token验证成功</span></span><br><span class="line">                  resolve(res)</span><br><span class="line">                &#125;</span><br><span class="line">                <span class="keyword">else</span>&#123;</span><br><span class="line">                    <span class="keyword">if</span>(code == <span class="string">'403'</span>)&#123;</span><br><span class="line">                        <span class="comment">//token过期</span></span><br><span class="line">                        <span class="keyword">if</span>(!noRefetch)&#123;</span><br><span class="line">                            <span class="comment">//重新获取token</span></span><br><span class="line">                            <span class="keyword">this</span>._refetch(</span><br><span class="line">                                url,</span><br><span class="line">                                resolve,</span><br><span class="line">                                reject,</span><br><span class="line">                                data,</span><br><span class="line">                                method</span><br><span class="line">                            )</span><br><span class="line">                        &#125;</span><br><span class="line">                    &#125;<span class="keyword">else</span>&#123;</span><br><span class="line">                        <span class="comment">//返回token验证失败</span></span><br><span class="line">                        reject()</span><br><span class="line">                    &#125;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;,</span><br><span class="line">            fail:<span class="function">(<span class="params">err</span>)=&gt;</span>&#123;</span><br><span class="line">                reject()</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;)</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">//刷新token，并二次重发</span></span><br><span class="line">    _refetch(...param)&#123;</span><br><span class="line">        <span class="keyword">let</span> token = <span class="keyword">new</span> Token()</span><br><span class="line">        <span class="comment">//刷新token</span></span><br><span class="line">        token.getTokenFromServer().then(<span class="function">(<span class="params">token</span>) =&gt;</span> &#123;</span><br><span class="line">            <span class="comment">//二次重发</span></span><br><span class="line">            <span class="keyword">this</span>._request(...param, <span class="literal">true</span>)</span><br><span class="line">        &#125;)</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">//给token进行base64加密</span></span><br><span class="line">     _encode() &#123;</span><br><span class="line">        <span class="keyword">const</span> token = wx.getStorageSync(<span class="string">'token'</span>)</span><br><span class="line">        <span class="keyword">const</span> base64 = Base64.encode(token + <span class="string">":"</span>)</span><br><span class="line">        <span class="keyword">return</span> <span class="string">'Basic '</span> + base64</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> &#123;HTTP&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+
+
+
+
+
+
+<h1 id="三、强登录下的无感知登录解决方案"><a href="#三、强登录下的无感知登录解决方案" class="headerlink" title="三、强登录下的无感知登录解决方案"></a>三、强登录下的无感知登录解决方案</h1><blockquote>
+<p>强登录即需要用户输入账户和密码才可登录，不同于微信小程序登录在不需要用户授权的情况下只需要调用微信API:wx.login()即可获取权限。强登陆情况下，当token过期后就需要用户输入账号和密码才能再次获取新的token,这会严重影响用户体验，所以需要无感知登录来实时刷新token</p>
+</blockquote>
+<h2 id="方案1：-保存用户账户和密码"><a href="#方案1：-保存用户账户和密码" class="headerlink" title="方案1： 保存用户账户和密码"></a>方案1： 保存用户账户和密码</h2><blockquote>
+<p>该方式简单但是不推荐</p>
+</blockquote>
+<ul>
+<li>在用户第一次登录时保存用户的账户和密码</li>
+<li>当token过期时，直接从缓存拿到用户的账户和密码发送请求获取新的token,这样就避免了用户输入</li>
+</ul>
+<h2 id="方案2：-双令牌"><a href="#方案2：-双令牌" class="headerlink" title="方案2： 双令牌"></a>方案2： 双令牌</h2><ul>
+<li><p>1 用户登录时从服务端获取两个token</p>
+<ul>
+<li>access_token: 即普通的token，用于验证用户合法性，假设设置过期时间为2小时</li>
+<li>refresh_token: 用于验证是否可刷新获取新的access_token, 假设设置过期时间为30天</li>
+</ul>
+</li>
+<li><p>2 当access_token过期时（超过两小时）</p>
+<ul>
+<li>发送请求验证refresh_token是否过期（是否是30天内），若没有过期，则返回新的access_token, <strong>同时返回更新过期时间的refresh_token</strong>(保持每次获取新的access_token后refresh_token过期时间仍为30天),然后重新发送业务请求</li>
+</ul>
+</li>
+<li><p>发送请求验证refresh_token是否过期（是否是30天内），若过期，则需要用户输入账户和密码才可以登录，登录时获取新的access_token和refresh_token</p>
+</li>
+</ul>
+]]></content>
+      <categories>
+        <category>前端</category>
+        <category>微信小程序</category>
+      </categories>
+      <tags>
+        <tag>wxapplet</tag>
       </tags>
   </entry>
 </search>
