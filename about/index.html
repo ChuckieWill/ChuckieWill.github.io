@@ -28,7 +28,7 @@
 <meta property="og:description" content="关于我 王雨江，华中科技大学计算机科学与技术硕士，现于腾讯从事广告检索与播放引擎方向研发。研究兴趣为图数据挖掘、子图匹配与大规模检索系统，日常主要使用 C&#x2F;C++ 进行后端与系统开发。本博客公开区为精选技术文章，更多内容为个人复习笔记库。 0x01 论文成果  SymmPi: Exploiting Symmetry Removal for Fast Subgraph Matching（第一作者）">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2020-06-25T14:24:19.000Z">
-<meta property="article:modified_time" content="2026-12-31T08:32:53.264Z">
+<meta property="article:modified_time" content="2026-12-31T08:37:20.741Z">
 <meta property="article:author" content="Chuckie">
 <meta property="article:tag" content="C++，图挖掘，子图匹配，检索系统，软件，技术">
 <meta name="twitter:card" content="summary">
@@ -210,20 +210,20 @@
       
       <div class="post-body">
           <h4 id="关于我"><a href="#关于我" class="headerlink" title="关于我"></a>关于我</h4><hr>
-<p>王雨江，<strong>华中科技大学</strong>计算机科学与技术硕士，现于<strong>腾讯</strong>从事<strong>广告检索与播放引擎</strong>方向研发。研究兴趣为<strong>图数据挖掘、子图匹配与大规模检索系统</strong>，日常主要使用 <strong>C/C++</strong> 进行后端与系统开发。本博客公开区为精选技术文章，更多内容为个人复习笔记库。</p>
+<p>王雨江，华中科技大学计算机科学与技术硕士，现于腾讯从事广告检索与播放引擎方向研发。研究兴趣为图数据挖掘、子图匹配与大规模检索系统，日常主要使用 C/C++ 进行后端与系统开发。本博客公开区为精选技术文章，更多内容为个人复习笔记库。</p>
 <h4 id="0x01-论文成果"><a href="#0x01-论文成果" class="headerlink" title="0x01 论文成果"></a>0x01 论文成果</h4><hr>
 <ul>
 <li><p><strong>SymmPi: Exploiting Symmetry Removal for Fast Subgraph Matching</strong>（<strong>第一作者</strong>）</p>
 <ul>
-<li><em>Data Science and Engineering</em>（<strong>CCF C 类期刊</strong>），2025, 10(2): 230–245</li>
+<li><em>Data Science and Engineering</em>（CCF C 类期刊），2025, 10(2): 230–245</li>
 <li>利用对称消除加速子图匹配，在有向图与无向图上均显著优于 GraphPi、Peregrine 等代表性系统</li>
 <li>链接：<a href="https://link.springer.com/article/10.1007/s41019-024-00271-w" target="_blank" rel="noopener">Springer</a> ｜ DOI: <a href="https://doi.org/10.1007/s41019-024-00271-w" target="_blank" rel="noopener">10.1007/s41019-024-00271-w</a></li>
 </ul>
 </li>
 <li><p><strong>Efficient Graph Matching with Pattern Reduction</strong>（<strong>第二作者，学生一作</strong>；导师为第一作者）</p>
 <ul>
-<li><strong>ICDE 2026</strong>（<strong>CCF A 类顶会</strong>）：3377–3390</li>
-<li>将图匹配中的冗余消除转化为模式缩减问题，支持<strong>千万级顶点、十亿级边</strong>规模的图数据挖掘</li>
+<li><em>ICDE 2026</em>（CCF A 类会议）：3377–3390</li>
+<li>将图匹配中的冗余消除转化为模式缩减问题，支持图数据顶点达<strong>千万级</strong>、边达<strong>十亿级</strong></li>
 <li>链接：<a href="https://www.computer.org/csdl/proceedings-article/icde/2026/836500d377/2iThLpfqYo0" target="_blank" rel="noopener">IEEE Computer Society</a> ｜ DOI: <a href="https://doi.org/10.1109/ICDE65706.2026.00248" target="_blank" rel="noopener">10.1109/ICDE65706.2026.00248</a></li>
 </ul>
 </li>
@@ -231,58 +231,57 @@
 <h4 id="0x02-工作与实习经历"><a href="#0x02-工作与实习经历" class="headerlink" title="0x02 工作与实习经历"></a>0x02 工作与实习经历</h4><hr>
 <p><strong>腾讯（2024.07 – 至今）</strong></p>
 <ul>
-<li><strong>广告检索与播放引擎</strong>方向研发，主要从事 <strong>C++ 后端与大规模检索系统</strong>相关开发</li>
+<li>广告检索与播放引擎方向研发，主要从事 C++ 后端与大规模检索系统相关开发</li>
 </ul>
 <p><strong>华为技术有限公司 云计算-媒体服务产品部（2023.06 – 2023.08，暑期实习）</strong></p>
 <ul>
-<li>参与云直播与 CDN 服务开发，熟悉 <strong>RTMP、HTTP-FLV、HLS</strong> 等协议与 CDN 加速机制</li>
-<li>独立完成 <strong>CDN 边缘节点</strong>环境搭建、加速与调度服务部署，并跑通直播推拉流测试</li>
-<li>完成中心节点汇聚循环回源检测、优先灰度节点选择与鉴权原子函数编码，有效降低运维工作量</li>
-<li>完成 RTMP 协议交互流程特定用户控制消息字段过滤；实现视频 I 帧 <code>vps/sps/pps</code> 字段去重（支持 <strong>Avcc / Hvcc / Annexb</strong> 打包格式），<strong>直播开屏时间缩减 100ms</strong></li>
+<li>熟悉云直播服务业务，学习云直播相关技术（RTMP、HTTP-FLV、HLS 等协议，CDN 加速等技术）</li>
+<li>完成 1 个 CDN 边缘节点环境搭建，并成功部署 CDN 加速服务和调度服务，完成直播推拉流测试</li>
+<li>完成中心节点汇聚循环回源检测、优先灰度节点选择和鉴权原子函数编码，有效降低了运维工作量</li>
+<li>完成直播流中 RTMP 协议交互流程的特定用户控制消息字段过滤，成功解决客户需求</li>
+<li>完成视频 I 帧 vps/sps/pps 字段去重，可支持 Avcc、Hvcc 和 Annexb 打包格式，使得直播开屏时间缩减 100ms</li>
 </ul>
 <h4 id="0x03-教育经历"><a href="#0x03-教育经历" class="headerlink" title="0x03 教育经历"></a>0x03 教育经历</h4><hr>
 <p><strong>华中科技大学 计算机科学与技术学院 硕士（保送）</strong>（2021.09 – 2024.06）</p>
 <ul>
-<li>计算机科学与技术专业，研究方向：图挖掘方法研究（<strong>CGCL 实验室</strong>）</li>
-<li>获硕士学业奖学金<strong>一等奖、二等奖</strong></li>
+<li>计算机科学与技术专业，研究方向：图挖掘方法研究（CGCL 实验室）</li>
 </ul>
 <p><strong>武汉理工大学 计算机科学与技术学院 学士</strong>（2017.09 – 2021.06）</p>
 <ul>
 <li>软件工程专业，专业排名 <strong>5/41</strong></li>
-<li>获<strong>国家励志奖学金（比例 3%）</strong>、多次<strong>校一等奖学金</strong>、<strong>院三好学生</strong></li>
 </ul>
 <h4 id="0x04-科研项目"><a href="#0x04-科研项目" class="headerlink" title="0x04 科研项目"></a>0x04 科研项目</h4><hr>
-<p><strong>通用图挖掘系统设计与开发（华中科技大学 CGCL 实验室，2021.09 – 2024.06）</strong></p>
+<p><strong>华中科技大学计算机科学与技术学院 CGCL 实验室 通用图挖掘系统设计与开发（2021.09 – 2024.06）</strong></p>
 <ul>
-<li>负责底层数据结构、图分割算法与图挖掘算法的设计与实现</li>
-<li>设计基于选择度的挖掘路径生成算法与基于顶点约束包含关系的图分割算法，<strong>挖掘性能提升 2–32 倍</strong></li>
-<li>设计基于等价点的自同构去重算法，提前剪枝避免冗余计算，<strong>挖掘性能提升 2–11 倍</strong></li>
-<li>设计细粒度任务划分与多任务并行方案，<strong>并行效率提升 60%–170%</strong></li>
-<li>相比代表性通用图挖掘系统 Peregrine 与 GraphPi，<strong>平均性能分别提升 600 倍与 800 倍</strong>，支持<strong>千万级顶点、十亿级边</strong>规模图数据，成果形成上述 <strong>2 篇论文</strong></li>
+<li>设计了基于选择度的挖掘路径生成算法和基于顶点约束包含关系的图分割算法，挖掘性能提升 <strong>2-32 倍</strong></li>
+<li>设计了基于等价点的自同构去重算法，可有效提前剪枝避免冗余计算，挖掘性能提升 <strong>2-11 倍</strong></li>
+<li>设计了图挖掘过程的细粒度任务划分方案和多任务并行方案，并行效率提升 <strong>60%-170%</strong></li>
+<li>系统相较目前最先进的通用图挖掘系统 Peregrine 和 GraphPi 性能平均提升分别达 <strong>600 和 800 倍</strong></li>
+<li>系统目前支持图数据顶点达<strong>千万级</strong>，边达<strong>十亿级</strong>，成果形成上述 2 篇论文</li>
 </ul>
 <h4 id="0x05-项目经历"><a href="#0x05-项目经历" class="headerlink" title="0x05 项目经历"></a>0x05 项目经历</h4><hr>
-<p><strong>国家级大学生创新创业训练计划 创业实践类项目（武汉理工大学，2018.03 – 2021.03）</strong></p>
+<p><strong>武汉理工大学国家级大学生创新创业实践类项目 纸质书配套软件设计与开发（2018.03 – 2021.03）</strong></p>
 <ul>
-<li><strong>担任项目负责人</strong>，项目为期三年；该项目为国家级大创创业实践类立项，<strong>全校每年仅 8 个团队申报成功</strong></li>
-<li>负责团队管理、资源对接、产品设计与原型图绘制，参与全流程开发</li>
-<li>个人负责 <strong>2 个微信小程序</strong>前后端开发：前端组件化开发并封装可复用组件，对 <code>tcb-router</code>、<code>request-promise</code> 进行再封装；后端基于小程序云开发并封装云开发接口</li>
-<li>个人负责 <strong>1 个后台管理系统</strong>开发：前端采用 <code>vue-template-admin</code>，后端使用 <strong>Node.js + koa2</strong></li>
-<li>项目共完成 <strong>7 个小程序、2 个后台管理系统</strong>，成功上线 <strong>2 个小程序</strong>，<strong>累计用户 10w+</strong>，获 <strong>5 项软件著作权</strong></li>
+<li>担任<strong>项目队长</strong>，负责团队管理、资源对接，参与产品设计与开发全流程；该项目为国家级大创创业实践类立项，<strong>全校每年仅 8 个团队申报成功</strong></li>
+<li>个人负责 <strong>2 个小程序</strong>的前后端开发，前端采用组件化开发，封装了多个可复用组件，对 tcb-router、request-promise 等库进行了再封装，后端采用小程序云开发，并对云开发接口进行了封装</li>
+<li>个人负责 <strong>1 个后台管理系统</strong>的开发，前端采用 vue-templete-admin 模板开发，后端使用 node 和 koa2 开发，并对小程序云开发向第三方提供的接口进行了封装</li>
+<li>项目共完成 7 个小程序，2 个后台管理系统，成功<strong>上线 2 个</strong>小程序，累计用户达 <strong>10w+</strong>，获 5 项软件著作权</li>
 </ul>
 <h4 id="0x06-专业技能"><a href="#0x06-专业技能" class="headerlink" title="0x06 专业技能"></a>0x06 专业技能</h4><hr>
 <ul>
-<li>熟练使用 <strong>C/C++</strong>，熟悉 <strong>C++11</strong> 新特性及 <strong>STL</strong> 常见容器底层数据结构</li>
-<li>熟悉常见数据结构与算法（快排、归并、堆排等）</li>
-<li>熟悉 <strong>Linux 多线程编程</strong>、<strong>socket 网络编程</strong>、<strong>TCP/IP</strong> 协议及 <strong>select / epoll</strong> 多路 IO 复用</li>
-<li>熟悉 Linux 常用命令与工具链（<code>gcc</code>、<code>vim</code>、<code>git</code> 等）</li>
-<li>早期前端开发经历：<strong>JavaScript、Vue / React、微信小程序</strong>，了解 TypeScript、Node.js</li>
+<li>熟练使用 C/C++ 编程语言，熟悉 C++11 新特性及 STL 中常见容器底层数据结构</li>
+<li>熟悉常见数据结构及算法，如各类排序算法（快速排序、归并排序、堆排序等）</li>
+<li>熟悉 Linux 环境下的多线程编程，socket 网络编程，熟悉 TCP/IP 等协议，掌握 select、epoll 多路 IO 复用技术</li>
+<li>熟悉 Linux 环境下常用命令及相关工具的使用（gcc、vim、git 等）</li>
+<li>熟悉 JavaScript，Vue/React 框架，微信小程序开发，了解 Typescript、Node.js</li>
 </ul>
 <h4 id="0x07-荣誉"><a href="#0x07-荣誉" class="headerlink" title="0x07 荣誉"></a>0x07 荣誉</h4><hr>
 <ul>
-<li><strong>2019 年</strong>，第五届中国“互联网+”大学生创新创业大赛<strong>湖北省铜奖</strong>（队长）</li>
-<li><strong>2019 年</strong>，武汉理工大学“理工数传杯”计算机创意与应用能力大赛<strong>一等奖</strong>（队长）</li>
-<li><strong>2018 年</strong>，武汉理工大学“理工数传杯”计算机创意与应用能力大赛<strong>三等奖</strong>（队长）</li>
-<li>本科期间多次获<strong>校一等奖学金</strong>、<strong>国家励志奖学金（比例 3%）</strong>、<strong>院三好学生</strong>；硕士期间获学业奖学金<strong>一等奖、二等奖</strong></li>
+<li>2019 年第五届中国“互联网+”大学生创新创业大赛，获湖北省铜奖（任队长）</li>
+<li>2019 年武汉理工大学“理工数传杯”计算机创意与应用能力大赛，获一等奖（任队长）</li>
+<li>2018 年武汉理工大学“理工数传杯”计算机创意与应用能力大赛，获三等奖（任队长）</li>
+<li>本科期间多次获得校一等奖学金、国家励志奖学金（比例 3%）及“院三好学生”荣誉称号</li>
+<li>硕士期间获得学业奖学金一等奖和二等奖</li>
 </ul>
 <h4 id="0x08-联系方式"><a href="#0x08-联系方式" class="headerlink" title="0x08 联系方式"></a>0x08 联系方式</h4><hr>
 <ul>
