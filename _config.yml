@@ -6,14 +6,14 @@
 title: Chuckie's Blog
 subtitle: ''
 description: 'Bright future'
-keywords: 软件，技术，前端
+keywords: C++，图挖掘，子图匹配，检索系统，软件，技术
 author: Chuckie
 language: zh-CN
 timezone: ''
 
 # URL
 ## If your site is put in a subdirectory, set url as 'http://yoursite.com/child' and root as '/child/'
-url: http://yoursite.com
+url: https://chuckiewill.github.io
 root: /
 permalink: :year/:month/:day/:title/
 permalink_defaults:
