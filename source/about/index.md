@@ -18,7 +18,7 @@ date: 2020-06-25 22:24:19
   * 利用对称消除加速子图匹配，在有向图与无向图上均显著优于 GraphPi、Peregrine 等代表性系统
   * 链接：[Springer](https://link.springer.com/article/10.1007/s41019-024-00271-w) ｜ DOI: [10.1007/s41019-024-00271-w](https://doi.org/10.1007/s41019-024-00271-w)
 
-* **Efficient Graph Matching with Pattern Reduction**（第二作者，系统 PMiner）
+* **Efficient Graph Matching with Pattern Reduction**（第二作者，学生一作；导师为第一作者，系统 PMiner）
   * *ICDE 2026*: 3377–3390
   * 将图匹配中的冗余消除转化为模式缩减问题，支持千万级顶点、十亿级边规模的图数据挖掘
   * 链接：[IEEE Computer Society](https://www.computer.org/csdl/proceedings-article/icde/2026/836500d377/2iThLpfqYo0) ｜ DOI: [10.1109/ICDE65706.2026.00248](https://doi.org/10.1109/ICDE65706.2026.00248)
